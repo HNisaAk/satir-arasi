@@ -506,47 +506,79 @@
     </div>
   </div>
 
-  <!-- Sinematik Zarf / Kitap Açılışı -->
-  <div class="modal-overlay" id="envelopeModalOverlay" data-gift-anim="envelope" data-gift-theme="cream">
-    <div class="modal envelope-modal">
-      <div class="modal-header">
-        <span class="envelope-stage-label" id="envelopeKicker">MÜHÜRLÜ ZARF</span>
-        <button class="close-x" data-close="envelopeModalOverlay">&times;</button>
-      </div>
-      <div class="cinema-stage" id="cinemaStage">
-        <div class="stage-envelope">
-          <div class="env-back"></div>
-          <div class="env-letter" id="envLetterCard">
-            <div class="env-letter-from" id="envLetterFrom">Satır Arası</div>
-            <p class="env-letter-quote" id="envelopeNotePreview"></p>
-          </div>
-          <div class="env-pocket"></div>
-          <div class="env-flap"></div>
-          <button type="button" class="env-wax-seal" id="openEnvelopeBtn" title="Mührü kır ve aç">
-            <span class="seal-svg-wrap" id="envelopeSealRing"></span>
-            <small>Aç</small>
-          </button>
+  <!-- Sinematik Zarf / Kitap Açılış Sahnesi -->
+  <div class="modal-overlay" id="envelopeModalOverlay" data-gift-anim="envelope" data-gift-theme="cream" data-gift-phase="idle">
+    <div class="cinema-backdrop">
+      <div class="cinema-ambient-glow"></div>
+      <canvas class="cinema-particles" id="cinemaParticlesCanvas" width="900" height="600"></canvas>
+
+      <div class="cinema-hud-top">
+        <span class="cinema-tag" id="envelopeKicker">MÜHÜRLÜ ZARF</span>
+        <div class="cinema-hud-actions">
+          <button type="button" class="cinema-replay-btn" id="replayGiftAnimBtn">Tekrar İzle</button>
+          <button type="button" class="cinema-close-btn" data-close="envelopeModalOverlay">&times;</button>
         </div>
-        <div class="stage-book">
-          <div class="book-spread">
-            <div class="book-page-right">
-              <div class="book-page-kicker" id="bookPageKicker">İTHAF SAYFASI</div>
-              <p class="book-page-quote" id="bookQuotePreview"></p>
-              <div class="book-page-from" id="bookFromPreview"></div>
+      </div>
+
+      <div class="cinema-viewport">
+        <div class="env-scene" id="envScene">
+          <div class="env-shadow"></div>
+          <div class="env-body">
+            <div class="env-back-panel"></div>
+            <div class="env-letter-sheet" id="envLetterCard">
+              <div class="letter-shimmer"></div>
+              <div class="letter-from" id="envLetterFrom">Satır Arası</div>
+              <p class="letter-quote" id="envelopeNotePreview"></p>
+              <div class="letter-rule"></div>
+              <div class="letter-sub" id="envLetterSub">İthaf Mektubu</div>
             </div>
-            <div class="book-cover-leaf" id="bookCoverLeaf">
-              <div class="book-cover-title" id="envelopeTitle">Sana bir satır bırakıldı</div>
+            <div class="env-front-folds"></div>
+            <div class="env-top-flap" id="envTopFlap"></div>
+            <button type="button" class="env-seal-btn" id="openEnvelopeBtn" aria-label="Mührü kır ve zarfı aç">
+              <span class="seal-halo"></span>
+              <span class="seal-ring" id="envelopeSealRing"></span>
+              <span class="seal-label">Mührü Aç</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="book-scene" id="bookScene">
+          <div class="book-shadow"></div>
+          <div class="book-3d">
+            <div class="book-pages-stack"></div>
+            <div class="book-inner-spread">
+              <div class="book-left-page">
+                <div class="book-spine-crease"></div>
+                <span class="book-kicker" id="bookPageKicker">İTHAF</span>
+                <div class="book-ornament"></div>
+              </div>
+              <div class="book-right-page">
+                <div class="letter-shimmer"></div>
+                <p class="book-quote" id="bookQuotePreview"></p>
+                <div class="book-from" id="bookFromPreview"></div>
+              </div>
+            </div>
+            <div class="book-front-cover" id="bookCoverLeaf">
+              <div class="book-cover-foil"></div>
+              <div class="book-cover-kicker">SATIR ARASI</div>
+              <h3 class="book-cover-title" id="envelopeTitle">Sana bir satır bırakıldı</h3>
               <div class="book-cover-seal" id="bookSealRing"></div>
-              <button type="button" class="btn-primary" id="openBookBtn">Kapağı Arala</button>
+              <button type="button" class="btn-primary book-open-btn" id="openBookBtn">Kapağı Arala</button>
             </div>
           </div>
         </div>
       </div>
-      <div class="cinema-caption" id="cinemaCaption">Mühre dokun; kapak ağır ağır açılsın.</div>
+
+      <div class="cinema-timeline">
+        <div class="cinema-step" data-step="1">1. Mühür</div>
+        <div class="cinema-step" data-step="2">2. Kapak</div>
+        <div class="cinema-step" data-step="3">3. Satır</div>
+      </div>
+      <div class="cinema-caption" id="cinemaCaption">Mühre dokun; ışık yükselsin ve kapak ağır ağır açılsın.</div>
     </div>
   </div>
 
   <canvas id="storyCanvas" width="1080" height="1920" style="display:none;"></canvas>
-  <script type="module" src="app.js?v=13"></script>
+  <script type="module" src="app.js?v=14"></script>
 </body>
 </html>
