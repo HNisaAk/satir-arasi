@@ -59,13 +59,17 @@
   <div class="main-wrap">
     <div class="filters" id="filters">
       <button class="filter-btn active" data-cat="Tümü">Tümü</button>
-      <button class="filter-btn" data-cat="Kurucu">N.A.</button>
+      <button class="filter-btn na-filter-btn" data-cat="Kurucu">
+        <svg class="na-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+        N.A.
+      </button>
       <button class="filter-btn" data-cat="Kitap">Kitap</button>
       <button class="filter-btn" data-cat="Film">Film</button>
       <button class="filter-btn" data-cat="Şarkı">Şarkı</button>
       <button class="filter-btn" data-cat="İlham">İlham</button>
       <button class="filter-btn" data-cat="Senin Sözün">Senin Sözün</button>
     </div>
+    <div class="filter-caption" id="filterCaption">Tüm satırlar arasında rastgele dolaşıyorsun.</div>
 
     <div class="dedication-banner" id="dedicationBanner"></div>
 
@@ -89,7 +93,10 @@
       <div class="badges">
         <span class="category" id="category">Satır Arası</span>
         <span class="sub-badge" id="dailyBadge">Günün Satırı</span>
-        <span class="sub-badge na-badge" id="featuredBadge">N.A.</span>
+        <span class="sub-badge na-badge" id="featuredBadge">
+          <svg class="na-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+          N.A. Seçkisi
+        </span>
       </div>
 
       <div class="quote-wrapper" id="quoteWrapper">
@@ -127,7 +134,7 @@
       <div class="actions">
         <button class="btn-secondary" id="prevQuoteBtn" title="Önceki Karta Dön" disabled>←</button>
         <button class="btn-primary" id="newQuoteBtn">Yeni Kart Çek</button>
-        <button class="btn-gift" id="giftBtn" title="Mühürlü zarfla ithaf et">
+        <button class="btn-gift" id="giftBtn" title="Zarf ile ithaf et">
           <svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M4 16l6 4 10-7"/></svg>
           İthaf Et
         </button>
@@ -421,13 +428,13 @@
         <h2>Nasıl Kullanılır?</h2>
         <button class="close-x" data-close="guideModalOverlay">&times;</button>
       </div>
-      <div class="guide-lead">Satır Arası'ndaki tüm okuma, paylaşım ve mühürlü mektup akışının kısa haritası.</div>
+      <div class="guide-lead">Satır Arası'ndaki tüm okuma, paylaşım ve zarflı mektup akışının kısa haritası.</div>
       <div class="guide-steps">
         <div class="guide-step">
           <span class="guide-num">01</span>
           <div>
-            <strong>Kart Çekme ve Filtreler</strong>
-            <p>Üstteki kategorilerle akışı daraltabilir, <strong>Yeni Kart Çek</strong> ile sıradaki satıra geçebilirsin. Görünüm menüsünden <em>Kaydırmalı (Swipe)</em> moda geçersen kartı sağa-sola sürükleyerek gezersin; <strong>←</strong> butonu önceki karta döner.</p>
+            <strong>Kart Çekme ve N.A. Seçkisi</strong>
+            <p>Üstteki kategorilerle akışı daraltabilir, <strong>★ N.A.</strong> sekmesinden senin seçtiğin satırlara geçebilirsin. <strong>Yeni Kart Çek</strong> ile sıradaki satıra geçer, <strong>←</strong> ile geri dönersin.</p>
           </div>
         </div>
         <div class="guide-step">
@@ -441,7 +448,7 @@
           <span class="guide-num">03</span>
           <div>
             <strong>İthaf Et ve Kâğıdın Arkası</strong>
-            <p>Vurgulu <strong>İthaf Et</strong> butonuyla zarf rengini seçip <em>Kimden</em> ve <em>Mektup Notu</em> yaz. Yıldızlı mühür kırılıp kâğıt çıkınca ön yüzünde ithaf edilen söz görünür; kâğıda basınca <strong>3D olarak arka yüzüne döner</strong> ve yazdığın not ile imzan doğrudan o kâğıdın arkasında okunur.</p>
+            <p>Vurgulu <strong>İthaf Et</strong> butonuyla zarf rengini seçip <em>Kimden</em> ve <em>Mektup Notu</em> yaz. Zarf açılınca ön yüzünde ithaf edilen söz görünür; kâğıda basınca <strong>3D olarak arka yüzüne döner</strong> ve yazdığın not ile imzan doğrudan o kâğıdın arkasında okunur.</p>
           </div>
         </div>
         <div class="guide-step">
@@ -504,7 +511,7 @@
     </div>
   </div>
 
-  <!-- Karşıya Giden Yıldız Mühürlü Zarf & Çift Yüzlü Mektup -->
+  <!-- Mühürsüz Modern Zarf & Çift Yüzlü Mektup -->
   <div class="modal-overlay" id="envelopeModalOverlay" data-theme="cream">
     <div class="wax-stage-wrap">
       <button type="button" class="wax-stage-close" data-close="envelopeModalOverlay" aria-label="Kapat">&times;</button>
@@ -550,31 +557,15 @@
           <div class="wax-fold-b"></div>
           <div class="wax-flap"></div>
 
-          <button type="button" class="wax-seal" id="openEnvelopeBtn" aria-label="Yıldız mührü kır">
-            <svg class="wax-seal-svg" viewBox="0 0 120 120" aria-hidden="true">
-              <defs>
-                <radialGradient id="waxGrad" cx="32%" cy="28%" r="72%">
-                  <stop offset="0%" stop-color="#df6b60"/>
-                  <stop offset="50%" stop-color="#982d26"/>
-                  <stop offset="88%" stop-color="#5a1511"/>
-                  <stop offset="100%" stop-color="#3a0b08"/>
-                </radialGradient>
-                <filter id="waxEmbossed" x="-15%" y="-15%" width="130%" height="130%">
-                  <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#140302" flood-opacity="0.65"/>
-                </filter>
-              </defs>
-              <path filter="url(#waxEmbossed)" fill="url(#waxGrad)" d="M60 8c9 0 16 7 25 8 9 1 17-3 23 5 5 8 0 17 2 26 2 9 9 16 5 25-4 9-14 11-21 18-7 7-9 16-19 19-9 2-16-4-25-4s-16 6-25 4c-10-3-12-12-19-19-7-7-17-9-21-18-4-9 3-16 5-25 2-9-3-18 2-26 6-8 14-4 23-5 9-1 16-8 25-8z"/>
-              <circle cx="60" cy="60" r="34" fill="none" stroke="rgba(255,236,227,0.38)" stroke-width="1.8"/>
-              <circle cx="60" cy="60" r="28" fill="none" stroke="rgba(36,7,6,0.38)" stroke-width="1.4"/>
-              <path fill="rgba(255,241,234,0.92)" d="M60 36l4.4 17.6L82 58l-17.6 4.4L60 80l-4.4-17.6L38 58l17.6-4.4L60 36z"/>
-              <path class="wax-crack" d="M60 60L92 28M60 60L24 88M60 60L88 92M60 60L32 27" stroke="#fff0ea" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
-            </svg>
+          <button type="button" class="env-open-pill" id="openEnvelopeBtn" aria-label="Zarfı aç">
+            <svg class="na-star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>
+            Zarfı Aç
           </button>
         </div>
       </div>
 
       <div class="wax-bottom-bar">
-        <span id="letterHint">Yıldız mühre basarak zarfı aç</span>
+        <span id="letterHint">Zarfı açmak için bas</span>
         <div class="wax-controls">
           <button type="button" class="wax-replay" id="flipSheetBtn" style="display:none;">Arkasını Çevir</button>
           <button type="button" class="wax-replay" id="replayLetterBtn">Tekrar</button>
@@ -584,6 +575,6 @@
   </div>
 
   <canvas id="storyCanvas" width="1080" height="1920" style="display:none;"></canvas>
-  <script type="module" src="app.js?v=19"></script>
+  <script type="module" src="app.js?v=20"></script>
 </body>
 </html>
