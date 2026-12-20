@@ -51,12 +51,12 @@ const els = {
 function openModal(id) { $(id)?.classList.add("open"); }
 function closeModal(id) { $(id)?.classList.remove("open"); }
 document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => {
-  if (btn.dataset.close === "envelopeModalOverlay") clearGiftCinemaEffects();
+  if (btn.dataset.close === "envelopeModalOverlay") clearWaxTimers();
   closeModal(btn.dataset.close);
 }));
 document.querySelectorAll(".modal-overlay").forEach(ov => ov.addEventListener("click", (e) => {
   if (e.target === ov) {
-    if (ov.id === "envelopeModalOverlay") clearGiftCinemaEffects();
+    if (ov.id === "envelopeModalOverlay") clearWaxTimers();
     ov.classList.remove("open");
   }
 }));
@@ -279,116 +279,73 @@ $("adminFeaturedBtn")?.addEventListener("click", async () => { if (!currentQuote
 $("copyBtn")?.addEventListener("click", () => { if (!currentQuote) return; navigator.clipboard?.writeText(`“${currentQuote.metin}” — ${currentQuote.kaynak || "Anonim"}`); alert("Kopyalandı."); });
 els.shareBtn?.addEventListener("click", async () => { if (!currentQuote) return; const text = `“${currentQuote.metin}” — ${currentQuote.kaynak || "Anonim"}\n${location.href}`; if (navigator.share) { try { await navigator.share({ title: "Satır Arası", text }); return; } catch {} } try { await navigator.clipboard?.writeText(text); } catch {} window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); });
 
-// Rehber sekmeleri
-const GUIDE_ORDER = ["start", "discover", "gift", "profile"];
-let activeGuideTab = "start";
-function setGuideTab(tab) {
-  activeGuideTab = GUIDE_ORDER.includes(tab) ? tab : "start";
-  document.querySelectorAll("[data-guide-tab]").forEach(b => b.classList.toggle("active", b.dataset.guideTab === activeGuideTab));
-  document.querySelectorAll("[data-guide-panel]").forEach(p => p.classList.toggle("active", p.dataset.guidePanel === activeGuideTab));
-  const i = GUIDE_ORDER.indexOf(activeGuideTab);
-  if ($("guidePrevBtn")) $("guidePrevBtn").disabled = i === 0;
-  if ($("guideNextBtn")) $("guideNextBtn").textContent = i === GUIDE_ORDER.length - 1 ? "Başla" : "Sonraki";
-}
-document.querySelectorAll("[data-guide-tab]").forEach(b => b.addEventListener("click", () => setGuideTab(b.dataset.guideTab)));
-$("guidePrevBtn")?.addEventListener("click", () => { const i = GUIDE_ORDER.indexOf(activeGuideTab); if (i > 0) setGuideTab(GUIDE_ORDER[i - 1]); });
-$("guideNextBtn")?.addEventListener("click", () => { const i = GUIDE_ORDER.indexOf(activeGuideTab); if (i < GUIDE_ORDER.length - 1) setGuideTab(GUIDE_ORDER[i + 1]); else closeModal("guideModalOverlay"); });
-document.querySelectorAll(".guide-jump").forEach(b => b.addEventListener("click", () => { closeModal("guideModalOverlay"); const id = b.dataset.jumpTrigger; if (id && $(id)) $(id).click(); }));
-$("guideBtn")?.addEventListener("click", () => { setGuideTab("start"); openModal("guideModalOverlay"); });
-$("guideDontShowAgain")?.addEventListener("change", (e) => ls.set("sa_guide_seen", !!e.target.checked));
+$("guideBtn")?.addEventListener("click", () => openModal("guideModalOverlay"));
 
-// İthaf Tasarım Stüdyosu & Sinematik Açılış
-let selectedGiftAnim = "envelope", selectedGiftTheme = "cream", selectedGiftFrame = "classic", selectedGiftSeal = "crest";
-let giftAnimTimers = [], giftParticleRaf = null;
-const SEAL_SVGS = {
-  crest: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="4"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4"/></svg>`,
-  bookmark: `<svg viewBox="0 0 32 32"><path d="M9 5h14v22l-7-5-7 5z"/></svg>`,
-  monogram: `<svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="2"/><path d="M4 9l12 8 12-8"/></svg>`
-};
-function clearGiftCinemaEffects() {
-  giftAnimTimers.forEach(t => clearTimeout(t));
-  giftAnimTimers = [];
-  if (giftParticleRaf) { cancelAnimationFrame(giftParticleRaf); giftParticleRaf = null; }
-}
-function setCinemaStep(stepNum, captionText) {
-  document.querySelectorAll("#envelopeModalOverlay .cinema-step").forEach(el => el.classList.toggle("active", Number(el.dataset.step) <= stepNum));
-  if (captionText && $("cinemaCaption")) $("cinemaCaption").textContent = captionText;
-}
-function spawnGiftParticles(burst = false) {
-  const canvas = $("cinemaParticlesCanvas"); if (!canvas) return;
-  const ctx = canvas.getContext("2d"), count = burst ? 58 : 28;
-  const particles = Array.from({ length: count }, () => ({
-    x: burst ? canvas.width * 0.5 + (Math.random() - 0.5) * 140 : Math.random() * canvas.width,
-    y: burst ? canvas.height * 0.55 + (Math.random() - 0.5) * 80 : Math.random() * canvas.height,
-    vx: (Math.random() - 0.5) * (burst ? 2.4 : 0.45),
-    vy: -(0.35 + Math.random() * (burst ? 2.2 : 0.75)),
-    r: 1.2 + Math.random() * 2.4,
-    alpha: 0.25 + Math.random() * 0.7,
-    life: 1
-  }));
-  const tick = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    particles.forEach(p => {
-      p.x += p.vx; p.y += p.vy; p.life -= burst ? 0.009 : 0.003;
-      if (p.life <= 0) { p.x = Math.random() * canvas.width; p.y = canvas.height + 10; p.life = 1; }
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 232, 214, ${p.alpha * p.life})`; ctx.fill();
-    });
-    giftParticleRaf = requestAnimationFrame(tick);
-  };
-  tick();
-}
-function syncGiftPreview() {
-  const card = $("giftPreviewCard"); if (!card || !currentQuote) return;
-  card.dataset.giftTheme = selectedGiftTheme; card.dataset.frame = selectedGiftFrame; card.dataset.seal = selectedGiftSeal;
-  if ($("giftPreviewAnimLabel")) $("giftPreviewAnimLabel").textContent = selectedGiftAnim === "book" ? "Kitap Sayfaları" : "Mühürlü Zarf";
-  if ($("giftPreviewStamp")) $("giftPreviewStamp").innerHTML = SEAL_SVGS[selectedGiftSeal] || SEAL_SVGS.crest;
-  if ($("giftPreviewQuote")) $("giftPreviewQuote").textContent = `“${currentQuote.metin}”`;
-  if ($("giftPreviewAuthor")) $("giftPreviewAuthor").textContent = `— ${currentQuote.kaynak || "Anonim"}`;
-  const note = $("giftNoteInput")?.value.trim(), from = $("giftFromInput")?.value.trim();
-  if ($("giftPreviewNote")) $("giftPreviewNote").textContent = note ? `“${note}”` : "Kişisel notun burada kartın bir parçası gibi görünür.";
-  if ($("giftPreviewFrom")) $("giftPreviewFrom").textContent = `İthaf: ${from || userProfile.nickname || "Satır Arası"}`;
-}
-document.querySelectorAll("[data-gift-anim]").forEach(b => b.addEventListener("click", () => { selectedGiftAnim = b.dataset.giftAnim; document.querySelectorAll("[data-gift-anim]").forEach(x => x.classList.toggle("active", x.dataset.giftAnim === selectedGiftAnim)); syncGiftPreview(); }));
-document.querySelectorAll("[data-gift-theme]").forEach(b => b.addEventListener("click", () => { selectedGiftTheme = b.dataset.giftTheme; document.querySelectorAll("[data-gift-theme]").forEach(x => x.classList.toggle("active", x.dataset.giftTheme === selectedGiftTheme)); syncGiftPreview(); }));
-document.querySelectorAll("[data-gift-frame]").forEach(b => b.addEventListener("click", () => { selectedGiftFrame = b.dataset.giftFrame; document.querySelectorAll("[data-gift-frame]").forEach(x => x.classList.toggle("active", x.dataset.giftFrame === selectedGiftFrame)); syncGiftPreview(); }));
-document.querySelectorAll("[data-gift-seal]").forEach(b => b.addEventListener("click", () => { selectedGiftSeal = b.dataset.giftSeal; document.querySelectorAll("[data-gift-seal]").forEach(x => x.classList.toggle("active", x.dataset.giftSeal === selectedGiftSeal)); syncGiftPreview(); }));
-$("giftFromInput")?.addEventListener("input", syncGiftPreview);
-$("giftNoteInput")?.addEventListener("input", syncGiftPreview);
+// İthaf Et: Sadece Renk Seçimi + Gerçek Balmumu Mühürlü Zarf
+let selectedGiftTheme = "cream";
+let waxTimers = [];
+function clearWaxTimers() { waxTimers.forEach(t => clearTimeout(t)); waxTimers = []; }
 
-function prepareGiftStage({ quote, anim, theme, seal, from, note }) {
+document.querySelectorAll("[data-gift-theme]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedGiftTheme = btn.dataset.giftTheme;
+    document.querySelectorAll("[data-gift-theme]").forEach(b => b.classList.toggle("active", b.dataset.giftTheme === selectedGiftTheme));
+  });
+});
+
+function prepareGiftStage({ quote, theme, from, note }) {
   const ov = $("envelopeModalOverlay"); if (!ov || !quote) return;
-  clearGiftCinemaEffects();
-  ov.dataset.giftAnim = anim; ov.dataset.giftTheme = theme; ov.dataset.giftPhase = "idle"; ov.classList.remove("opening");
-  const sealMarkup = SEAL_SVGS[seal] || SEAL_SVGS.crest, bodyText = note ? `“${note}”` : `“${quote.metin}”`;
-  if ($("envelopeKicker")) $("envelopeKicker").textContent = anim === "book" ? "KİTAP İTHAFİ" : "MÜHÜRLÜ ZARF";
-  if ($("envelopeSealRing")) $("envelopeSealRing").innerHTML = sealMarkup;
-  if ($("bookSealRing")) $("bookSealRing").innerHTML = sealMarkup;
-  if ($("envelopeTitle")) $("envelopeTitle").textContent = from ? `${from} sana bir satır bıraktı` : "Sana bir satır bırakıldı";
-  if ($("envLetterFrom")) $("envLetterFrom").textContent = from ? `Gönderen: ${from}` : (quote.kaynak || "Satır Arası");
+  clearWaxTimers();
+  ov.dataset.theme = theme || "cream";
+  ov.classList.remove("cracking", "opening");
+  const bodyText = note ? `“${note}”` : `“${quote.metin}”`;
+  if ($("letterFromLabel")) $("letterFromLabel").textContent = from ? `${from} sana bir mektup bıraktı` : "Sana bir mektup bırakıldı";
+  if ($("letterCategory")) $("letterCategory").textContent = quote.kategori || "Satır Arası";
+  if ($("letterSender")) $("letterSender").textContent = from ? `Kimden: ${from}` : "";
   if ($("envelopeNotePreview")) $("envelopeNotePreview").textContent = bodyText;
-  if ($("envLetterSub")) $("envLetterSub").textContent = quote.kaynak ? `Kaynak: ${quote.kaynak}` : "Satır Arası";
-  if ($("bookPageKicker")) $("bookPageKicker").textContent = quote.kategori || "İTHAF";
-  if ($("bookQuotePreview")) $("bookQuotePreview").textContent = bodyText;
-  if ($("bookFromPreview")) $("bookFromPreview").textContent = from ? `— ${from}` : `— ${quote.kaynak || "Anonim"}`;
-  setCinemaStep(1, anim === "book" ? "Kapağı arala; cilt ağır ağır açılsın." : "Mühre dokun; kapak kalksın ve mektup süzülsün.");
-  spawnGiftParticles(false);
-}
-function triggerSlowOpen(anim) {
-  const ov = $("envelopeModalOverlay"); if (!ov) return;
-  clearGiftCinemaEffects(); ov.classList.remove("opening"); void ov.offsetWidth; ov.classList.add("opening"); ov.dataset.giftPhase = "opening";
-  spawnGiftParticles(true);
-  setCinemaStep(1, anim === "book" ? "Cilt kilidi çözülüyor..." : "Balmumu mühür çözülüyor...");
-  giftAnimTimers.push(setTimeout(() => setCinemaStep(2, anim === "book" ? "Kapak ağır ağır yana devriliyor..." : "Zarf kapağı kalkıyor..."), 550));
-  giftAnimTimers.push(setTimeout(() => setCinemaStep(3, anim === "book" ? "İthaf sayfası aydınlanıyor." : "Mektup zarfın içinden yükseliyor."), 1650));
+  if ($("letterSource")) $("letterSource").textContent = `— ${quote.kaynak || "Anonim"}`;
+  if ($("letterHint")) $("letterHint").textContent = "Mühre basarak zarfı aç";
 }
 
-els.giftBtn?.addEventListener("click", () => { if (!currentQuote) return; $("giftFromInput").value = userProfile.nickname || ""; $("giftNoteInput").value = ""; syncGiftPreview(); openModal("giftModalOverlay"); });
-$("previewGiftAnimBtn")?.addEventListener("click", () => { if (!currentQuote) return; prepareGiftStage({ quote: currentQuote, anim: selectedGiftAnim, theme: selectedGiftTheme, seal: selectedGiftSeal, from: $("giftFromInput")?.value.trim() || userProfile.nickname || "", note: $("giftNoteInput")?.value.trim() || "" }); openModal("envelopeModalOverlay"); });
-$("copyGiftLinkBtn")?.addEventListener("click", () => { if (!currentQuote) return; const p = new URLSearchParams({ ithaf: String(currentQuote.id), anim: selectedGiftAnim, tema: selectedGiftTheme, cerceve: selectedGiftFrame, muhur: selectedGiftSeal }); const f = $("giftFromInput")?.value.trim(), n = $("giftNoteInput")?.value.trim(); if (f) p.set("kimden", f); if (n) p.set("not", n); navigator.clipboard?.writeText(`${location.origin}${location.pathname}?${p.toString()}`).catch(() => {}); stats.giftCount = (stats.giftCount || 0) + 1; ls.set("sa_stats", stats); closeModal("giftModalOverlay"); alert("İthaf linki kopyalandı!"); });
-$("openEnvelopeBtn")?.addEventListener("click", () => triggerSlowOpen("envelope"));
-$("openBookBtn")?.addEventListener("click", () => triggerSlowOpen("book"));
-$("replayGiftAnimBtn")?.addEventListener("click", () => { const anim = $("envelopeModalOverlay")?.dataset.giftAnim || "envelope"; clearGiftCinemaEffects(); $("envelopeModalOverlay")?.classList.remove("opening"); setCinemaStep(1, "Sahne yeniden hazırlanıyor..."); spawnGiftParticles(false); giftAnimTimers.push(setTimeout(() => triggerSlowOpen(anim), 240)); });
+function breakWaxAndOpen() {
+  const ov = $("envelopeModalOverlay"); if (!ov) return;
+  clearWaxTimers();
+  ov.classList.remove("cracking", "opening");
+  void ov.offsetWidth;
+  ov.classList.add("cracking");
+  if ($("letterHint")) $("letterHint").textContent = "Mühür kırılıyor...";
+  waxTimers.push(setTimeout(() => { ov.classList.add("opening"); if ($("letterHint")) $("letterHint").textContent = "Zarf açılıyor..."; }, 340));
+  waxTimers.push(setTimeout(() => { if ($("letterHint")) $("letterHint").textContent = "Mektup okunmaya hazır"; }, 2150));
+}
+
+els.giftBtn?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  $("giftFromInput").value = userProfile.nickname || "";
+  $("giftNoteInput").value = "";
+  openModal("giftModalOverlay");
+});
+$("previewGiftAnimBtn")?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  prepareGiftStage({ quote: currentQuote, theme: selectedGiftTheme, from: $("giftFromInput")?.value.trim() || userProfile.nickname || "", note: $("giftNoteInput")?.value.trim() || "" });
+  openModal("envelopeModalOverlay");
+});
+$("copyGiftLinkBtn")?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  const params = new URLSearchParams({ ithaf: String(currentQuote.id), tema: selectedGiftTheme });
+  const from = $("giftFromInput")?.value.trim(), note = $("giftNoteInput")?.value.trim();
+  if (from) params.set("kimden", from);
+  if (note) params.set("not", note);
+  navigator.clipboard?.writeText(`${location.origin}${location.pathname}?${params.toString()}`).catch(() => {});
+  stats.giftCount = (stats.giftCount || 0) + 1; ls.set("sa_stats", stats);
+  closeModal("giftModalOverlay");
+  alert("Mektup linki kopyalandı.");
+});
+$("openEnvelopeBtn")?.addEventListener("click", breakWaxAndOpen);
+$("replayLetterBtn")?.addEventListener("click", () => {
+  const ov = $("envelopeModalOverlay"); if (!ov) return;
+  clearWaxTimers(); ov.classList.remove("cracking", "opening");
+  waxTimers.push(setTimeout(breakWaxAndOpen, 220));
+});
 
 async function loadFirestoreQuotes() { try { const snap = await getDocs(query(collection(db, "alintilar"), orderBy("tarih", "desc"), limit(120))), remote = []; snap.forEach(d => remote.push({ id: d.id, ...d.data() })); if (remote.length) { allQuotes = [...remote, ...varsayilanAlintilar]; filteredQuotes = [...allQuotes]; } } catch {} }
 onAuthStateChanged(auth, (u) => { currentUser = u; isAdmin = !!(u && u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()); els.adminBar?.classList.toggle("show", isAdmin); if (isAdmin) loadReportsCount(); if ($("profileModalOverlay")?.classList.contains("open")) renderAuthArea(); });
@@ -399,14 +356,13 @@ async function init() {
   if (ithafId) {
     const found = allQuotes.find(q => String(q.id) === String(ithafId)) || allQuotes[0];
     renderQuote(found, false);
-    const anim = p.get("anim") || "envelope", tema = p.get("tema") || "cream", kimden = p.get("kimden") || "", not = p.get("not") || "", muhur = p.get("muhur") || "crest";
+    const tema = p.get("tema") || "cream", kimden = p.get("kimden") || "", not = p.get("not") || "";
     if (els.dedicationBanner) { els.dedicationBanner.textContent = kimden ? `${kimden} tarafından sana ithaf edildi` : "Sana ithaf edilen bir satır"; els.dedicationBanner.classList.add("show"); }
-    prepareGiftStage({ quote: found, anim, theme: tema, seal: muhur, from: kimden, note: not });
+    prepareGiftStage({ quote: found, theme: tema, from: kimden, note: not });
     openModal("envelopeModalOverlay");
   } else {
     renderQuote(allQuotes.find(q => q.id === getDailyQuoteId()) || allQuotes[0], false);
   }
   if (profilParam) setTimeout(() => openPublicProfile(profilParam), 350);
-  else if (!ls.get("sa_guide_seen", false)) { if ($("guideDontShowAgain")) $("guideDontShowAgain").checked = false; setGuideTab("start"); setTimeout(() => openModal("guideModalOverlay"), 550); }
 }
 init();
