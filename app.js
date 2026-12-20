@@ -50,8 +50,16 @@ const els = {
 
 function openModal(id) { $(id)?.classList.add("open"); }
 function closeModal(id) { $(id)?.classList.remove("open"); }
-document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => closeModal(btn.dataset.close)));
-document.querySelectorAll(".modal-overlay").forEach(ov => ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.remove("open"); }));
+document.querySelectorAll("[data-close]").forEach(btn => btn.addEventListener("click", () => {
+  if (btn.dataset.close === "envelopeModalOverlay") clearGiftCinemaEffects();
+  closeModal(btn.dataset.close);
+}));
+document.querySelectorAll(".modal-overlay").forEach(ov => ov.addEventListener("click", (e) => {
+  if (e.target === ov) {
+    if (ov.id === "envelopeModalOverlay") clearGiftCinemaEffects();
+    ov.classList.remove("open");
+  }
+}));
 
 function playPaperSound() {
   if (!soundEnabled) return;
@@ -257,7 +265,7 @@ $("weeklyAnswerForm")?.addEventListener("submit", async (e) => { e.preventDefaul
 
 $("reportCardBtn")?.addEventListener("click", async () => { if (!currentQuote) return; await addDoc(collection(db, "bildirimler"), { quoteId: currentQuote.id, metin: currentQuote.metin, bildiren: userProfile.nickname || "Anonim", tarih: serverTimestamp() }); alert("Bildirimin alındı."); });
 async function loadReportsCount() { if (!isAdmin || !els.reportsBtn) return; const snap = await getDocs(collection(db, "bildirimler")); els.reportsBtn.style.display = snap.size > 0 ? "inline-flex" : "none"; if (els.reportsCount) els.reportsCount.textContent = String(snap.size); }
-$("reportsBtn")?.addEventListener("click", async () => { const l = $("reportsList"); if (!l) return; l.innerHTML = ""; openModal("reportsModalOverlay"); const snap = await getDocs(collection(db, "bildirimler")); snap.forEach(d => { const r = r = d.data(), div = document.createElement("div"); div.className = "list-item"; div.innerHTML = `<div class="list-item-text">“${r.metin || ""}”</div><div class="list-item-meta"><span>${r.bildiren || "Anonim"}</span><button type="button" class="text-link-btn del-rep">Kapat</button></div>`; div.querySelector(".del-rep")?.addEventListener("click", async (e) => { e.stopPropagation(); await deleteDoc(doc(db, "bildirimler", d.id)); div.remove(); loadReportsCount(); }); l.appendChild(div); }); });
+$("reportsBtn")?.addEventListener("click", async () => { const l = $("reportsList"); if (!l) return; l.innerHTML = ""; openModal("reportsModalOverlay"); const snap = await getDocs(collection(db, "bildirimler")); snap.forEach(d => { const r = d.data(), div = document.createElement("div"); div.className = "list-item"; div.innerHTML = `<div class="list-item-text">“${r.metin || ""}”</div><div class="list-item-meta"><span>${r.bildiren || "Anonim"}</span><button type="button" class="text-link-btn del-rep">Kapat</button></div>`; div.querySelector(".del-rep")?.addEventListener("click", async (e) => { e.stopPropagation(); await deleteDoc(doc(db, "bildirimler", d.id)); div.remove(); loadReportsCount(); }); l.appendChild(div); }); });
 
 function checkWrappedBanner() { $("wrappedBanner")?.classList.toggle("show", new Date().toISOString().slice(5, 10) === "12-13" || (stats.readCount || 0) >= 10); }
 $("openWrappedBtn")?.addEventListener("click", () => { const topCat = Object.entries(stats.catCounts || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || "Kitap"; $("wrappedContent").innerHTML = `<div style="font-family:'Lora',serif;font-size:1.15rem;margin-bottom:6px;">Satır Arası Okuma Özetin</div><div class="wrapped-stat-grid"><div class="wrapped-stat"><span>Okunan Kart</span><strong>${stats.readCount || 0}</strong></div><div class="wrapped-stat"><span>Favori</span><strong>${favIds.length}</strong></div><div class="wrapped-stat"><span>En Sevilen Tür</span><strong>${topCat}</strong></div><div class="wrapped-stat"><span>Seri</span><strong>${stats.streak || 1} gün</strong></div></div>`; openModal("wrappedModalOverlay"); });
@@ -291,11 +299,45 @@ $("guideDontShowAgain")?.addEventListener("change", (e) => ls.set("sa_guide_seen
 
 // İthaf Tasarım Stüdyosu & Sinematik Açılış
 let selectedGiftAnim = "envelope", selectedGiftTheme = "cream", selectedGiftFrame = "classic", selectedGiftSeal = "crest";
+let giftAnimTimers = [], giftParticleRaf = null;
 const SEAL_SVGS = {
   crest: `<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12"/><circle cx="16" cy="16" r="4"/><path d="M16 2v4M16 26v4M2 16h4M26 16h4"/></svg>`,
   bookmark: `<svg viewBox="0 0 32 32"><path d="M9 5h14v22l-7-5-7 5z"/></svg>`,
   monogram: `<svg viewBox="0 0 32 32"><rect x="4" y="7" width="24" height="18" rx="2"/><path d="M4 9l12 8 12-8"/></svg>`
 };
+function clearGiftCinemaEffects() {
+  giftAnimTimers.forEach(t => clearTimeout(t));
+  giftAnimTimers = [];
+  if (giftParticleRaf) { cancelAnimationFrame(giftParticleRaf); giftParticleRaf = null; }
+}
+function setCinemaStep(stepNum, captionText) {
+  document.querySelectorAll("#envelopeModalOverlay .cinema-step").forEach(el => el.classList.toggle("active", Number(el.dataset.step) <= stepNum));
+  if (captionText && $("cinemaCaption")) $("cinemaCaption").textContent = captionText;
+}
+function spawnGiftParticles(burst = false) {
+  const canvas = $("cinemaParticlesCanvas"); if (!canvas) return;
+  const ctx = canvas.getContext("2d"), count = burst ? 58 : 28;
+  const particles = Array.from({ length: count }, () => ({
+    x: burst ? canvas.width * 0.5 + (Math.random() - 0.5) * 140 : Math.random() * canvas.width,
+    y: burst ? canvas.height * 0.55 + (Math.random() - 0.5) * 80 : Math.random() * canvas.height,
+    vx: (Math.random() - 0.5) * (burst ? 2.4 : 0.45),
+    vy: -(0.35 + Math.random() * (burst ? 2.2 : 0.75)),
+    r: 1.2 + Math.random() * 2.4,
+    alpha: 0.25 + Math.random() * 0.7,
+    life: 1
+  }));
+  const tick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy; p.life -= burst ? 0.009 : 0.003;
+      if (p.life <= 0) { p.x = Math.random() * canvas.width; p.y = canvas.height + 10; p.life = 1; }
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 232, 214, ${p.alpha * p.life})`; ctx.fill();
+    });
+    giftParticleRaf = requestAnimationFrame(tick);
+  };
+  tick();
+}
 function syncGiftPreview() {
   const card = $("giftPreviewCard"); if (!card || !currentQuote) return;
   card.dataset.giftTheme = selectedGiftTheme; card.dataset.frame = selectedGiftFrame; card.dataset.seal = selectedGiftSeal;
@@ -316,26 +358,37 @@ $("giftNoteInput")?.addEventListener("input", syncGiftPreview);
 
 function prepareGiftStage({ quote, anim, theme, seal, from, note }) {
   const ov = $("envelopeModalOverlay"); if (!ov || !quote) return;
-  ov.dataset.giftAnim = anim; ov.dataset.giftTheme = theme; ov.classList.remove("opening");
+  clearGiftCinemaEffects();
+  ov.dataset.giftAnim = anim; ov.dataset.giftTheme = theme; ov.dataset.giftPhase = "idle"; ov.classList.remove("opening");
   const sealMarkup = SEAL_SVGS[seal] || SEAL_SVGS.crest, bodyText = note ? `“${note}”` : `“${quote.metin}”`;
-  if ($("envelopeKicker")) $("envelopeKicker").textContent = anim === "book" ? "KİTAP SAYFALARI" : "MÜHÜRLÜ ZARF";
+  if ($("envelopeKicker")) $("envelopeKicker").textContent = anim === "book" ? "KİTAP İTHAFİ" : "MÜHÜRLÜ ZARF";
   if ($("envelopeSealRing")) $("envelopeSealRing").innerHTML = sealMarkup;
   if ($("bookSealRing")) $("bookSealRing").innerHTML = sealMarkup;
   if ($("envelopeTitle")) $("envelopeTitle").textContent = from ? `${from} sana bir satır bıraktı` : "Sana bir satır bırakıldı";
   if ($("envLetterFrom")) $("envLetterFrom").textContent = from ? `Gönderen: ${from}` : (quote.kaynak || "Satır Arası");
   if ($("envelopeNotePreview")) $("envelopeNotePreview").textContent = bodyText;
-  if ($("bookPageKicker")) $("bookPageKicker").textContent = quote.kategori || "İTHAF SAYFASI";
+  if ($("envLetterSub")) $("envLetterSub").textContent = quote.kaynak ? `Kaynak: ${quote.kaynak}` : "Satır Arası";
+  if ($("bookPageKicker")) $("bookPageKicker").textContent = quote.kategori || "İTHAF";
   if ($("bookQuotePreview")) $("bookQuotePreview").textContent = bodyText;
   if ($("bookFromPreview")) $("bookFromPreview").textContent = from ? `— ${from}` : `— ${quote.kaynak || "Anonim"}`;
-  if ($("cinemaCaption")) $("cinemaCaption").textContent = anim === "book" ? "Kapağı arala; sayfa ağır ağır çevrilsin." : "Mühre dokun; kapak kalksın ve mektup yükselsin.";
+  setCinemaStep(1, anim === "book" ? "Kapağı arala; cilt ağır ağır açılsın." : "Mühre dokun; kapak kalksın ve mektup süzülsün.");
+  spawnGiftParticles(false);
 }
-function triggerSlowOpen(anim) { const ov = $("envelopeModalOverlay"); if (!ov) return; ov.classList.add("opening"); if ($("cinemaCaption")) $("cinemaCaption").textContent = anim === "book" ? "Sayfa çevriliyor..." : "Mühür kırıldı, mektup yükseliyor..."; }
+function triggerSlowOpen(anim) {
+  const ov = $("envelopeModalOverlay"); if (!ov) return;
+  clearGiftCinemaEffects(); ov.classList.remove("opening"); void ov.offsetWidth; ov.classList.add("opening"); ov.dataset.giftPhase = "opening";
+  spawnGiftParticles(true);
+  setCinemaStep(1, anim === "book" ? "Cilt kilidi çözülüyor..." : "Balmumu mühür çözülüyor...");
+  giftAnimTimers.push(setTimeout(() => setCinemaStep(2, anim === "book" ? "Kapak ağır ağır yana devriliyor..." : "Zarf kapağı kalkıyor..."), 550));
+  giftAnimTimers.push(setTimeout(() => setCinemaStep(3, anim === "book" ? "İthaf sayfası aydınlanıyor." : "Mektup zarfın içinden yükseliyor."), 1650));
+}
 
 els.giftBtn?.addEventListener("click", () => { if (!currentQuote) return; $("giftFromInput").value = userProfile.nickname || ""; $("giftNoteInput").value = ""; syncGiftPreview(); openModal("giftModalOverlay"); });
 $("previewGiftAnimBtn")?.addEventListener("click", () => { if (!currentQuote) return; prepareGiftStage({ quote: currentQuote, anim: selectedGiftAnim, theme: selectedGiftTheme, seal: selectedGiftSeal, from: $("giftFromInput")?.value.trim() || userProfile.nickname || "", note: $("giftNoteInput")?.value.trim() || "" }); openModal("envelopeModalOverlay"); });
 $("copyGiftLinkBtn")?.addEventListener("click", () => { if (!currentQuote) return; const p = new URLSearchParams({ ithaf: String(currentQuote.id), anim: selectedGiftAnim, tema: selectedGiftTheme, cerceve: selectedGiftFrame, muhur: selectedGiftSeal }); const f = $("giftFromInput")?.value.trim(), n = $("giftNoteInput")?.value.trim(); if (f) p.set("kimden", f); if (n) p.set("not", n); navigator.clipboard?.writeText(`${location.origin}${location.pathname}?${p.toString()}`).catch(() => {}); stats.giftCount = (stats.giftCount || 0) + 1; ls.set("sa_stats", stats); closeModal("giftModalOverlay"); alert("İthaf linki kopyalandı!"); });
 $("openEnvelopeBtn")?.addEventListener("click", () => triggerSlowOpen("envelope"));
 $("openBookBtn")?.addEventListener("click", () => triggerSlowOpen("book"));
+$("replayGiftAnimBtn")?.addEventListener("click", () => { const anim = $("envelopeModalOverlay")?.dataset.giftAnim || "envelope"; clearGiftCinemaEffects(); $("envelopeModalOverlay")?.classList.remove("opening"); setCinemaStep(1, "Sahne yeniden hazırlanıyor..."); spawnGiftParticles(false); giftAnimTimers.push(setTimeout(() => triggerSlowOpen(anim), 240)); });
 
 async function loadFirestoreQuotes() { try { const snap = await getDocs(query(collection(db, "alintilar"), orderBy("tarih", "desc"), limit(120))), remote = []; snap.forEach(d => remote.push({ id: d.id, ...d.data() })); if (remote.length) { allQuotes = [...remote, ...varsayilanAlintilar]; filteredQuotes = [...allQuotes]; } } catch {} }
 onAuthStateChanged(auth, (u) => { currentUser = u; isAdmin = !!(u && u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()); els.adminBar?.classList.toggle("show", isAdmin); if (isAdmin) loadReportsCount(); if ($("profileModalOverlay")?.classList.contains("open")) renderAuthArea(); });
