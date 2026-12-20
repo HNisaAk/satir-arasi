@@ -45,7 +45,8 @@ const els = {
   copyBtn: $("copyBtn"), openModalBtn: $("openModalBtn"), footerCounter: $("footerCounter"), streakCounter: $("streakCounter"),
   adminBar: $("adminBar"), adminFeaturedBtn: $("adminFeaturedBtn"), adminEditBtn: $("adminEditBtn"), adminDeleteBtn: $("adminDeleteBtn"),
   reportsBtn: $("reportsBtn"), reportsCount: $("reportsCount"), soundBtn: $("soundBtn"), navAvatar: $("navAvatar"),
-  navAvatarIcon: $("navAvatarIcon"), profileBtnLabel: $("profileBtnLabel"), dedicationBanner: $("dedicationBanner")
+  navAvatarIcon: $("navAvatarIcon"), profileBtnLabel: $("profileBtnLabel"), dedicationBanner: $("dedicationBanner"),
+  filterCaption: $("filterCaption")
 };
 
 function openModal(id) { $(id)?.classList.add("open"); }
@@ -103,9 +104,24 @@ function updateGreetingAndStreak() {
 
 function getDailyQuoteId() { const d = new Date(); return allQuotes[(d.getFullYear() * 1000 + (d.getMonth() + 1) * 40 + d.getDate()) % allQuotes.length]?.id; }
 
+function updateFilterCaption(cat) {
+  if (!els.filterCaption) return;
+  if (cat === "Kurucu") {
+    els.filterCaption.textContent = "★ N.A. tarafından seçilen özel satırlar listeleniyor.";
+    els.filterCaption.classList.add("na-mode");
+  } else if (cat === "Tümü") {
+    els.filterCaption.textContent = "Tüm satırlar arasında rastgele dolaşıyorsun.";
+    els.filterCaption.classList.remove("na-mode");
+  } else {
+    els.filterCaption.textContent = `${cat} kategorisindeki satırlar gösteriliyor.`;
+    els.filterCaption.classList.remove("na-mode");
+  }
+}
+
 function applyFilter(cat) {
   activeCategory = cat;
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+  updateFilterCaption(cat);
   filteredQuotes = cat === "Tümü" ? [...allQuotes] : cat === "Kurucu" ? allQuotes.filter(q => q.kurucuSecimi) : allQuotes.filter(q => q.kategori === cat);
   if (!filteredQuotes.length) filteredQuotes = [...allQuotes];
   showRandomQuote();
@@ -373,7 +389,7 @@ function prepareGiftStage({ quote, theme, from, note }) {
   const ov = $("envelopeModalOverlay"); if (!ov || !quote) return;
   clearWaxTimers();
   ov.dataset.theme = theme || "cream";
-  ov.classList.remove("cracking", "opening", "sheet-flipped");
+  ov.classList.remove("opening", "sheet-flipped");
   const senderName = (from || "").trim() || "Anonim";
   const noteText = (note || "").trim() || "Bu mektup için özel bir not bırakılmadı.";
 
@@ -385,24 +401,23 @@ function prepareGiftStage({ quote, theme, from, note }) {
   if ($("letterSource")) $("letterSource").textContent = `— ${quote.kaynak || "Anonim"}`;
   if ($("letterBackNote")) $("letterBackNote").textContent = noteText;
   if ($("letterBackSender")) $("letterBackSender").textContent = senderName;
-  if ($("letterHint")) $("letterHint").textContent = "Yıldız mühre basarak zarfı aç";
+  if ($("letterHint")) $("letterHint").textContent = "Zarfı açmak için bas";
   syncFlipButtonText();
 }
 
 function breakWaxAndOpen() {
   const ov = $("envelopeModalOverlay"); if (!ov) return;
   clearWaxTimers();
-  ov.classList.remove("cracking", "opening", "sheet-flipped");
+  ov.classList.remove("opening", "sheet-flipped");
   if ($("flipSheetBtn")) $("flipSheetBtn").style.display = "none";
   void ov.offsetWidth;
-  ov.classList.add("cracking");
-  if ($("letterHint")) $("letterHint").textContent = "Yıldız mühür kırılıyor...";
-  waxTimers.push(setTimeout(() => { ov.classList.add("opening"); if ($("letterHint")) $("letterHint").textContent = "Zarf açılıyor..."; }, 340));
+  ov.classList.add("opening");
+  if ($("letterHint")) $("letterHint").textContent = "Zarf açılıyor...";
   waxTimers.push(setTimeout(() => {
     if ($("flipSheetBtn")) $("flipSheetBtn").style.display = "inline-flex";
     syncFlipButtonText();
     if ($("letterHint")) $("letterHint").textContent = "Kâğıda basarak arkasındaki notu ve ismi oku";
-  }, 2150));
+  }, 1750));
 }
 
 function toggleSheetFlip() {
@@ -439,7 +454,7 @@ $("waxSheet")?.addEventListener("click", toggleSheetFlip);
 $("flipSheetBtn")?.addEventListener("click", toggleSheetFlip);
 $("replayLetterBtn")?.addEventListener("click", () => {
   const ov = $("envelopeModalOverlay"); if (!ov) return;
-  clearWaxTimers(); ov.classList.remove("cracking", "opening", "sheet-flipped");
+  clearWaxTimers(); ov.classList.remove("opening", "sheet-flipped");
   if ($("flipSheetBtn")) $("flipSheetBtn").style.display = "none";
   waxTimers.push(setTimeout(breakWaxAndOpen, 220));
 });
@@ -448,7 +463,7 @@ async function loadFirestoreQuotes() { try { const snap = await getDocs(query(co
 onAuthStateChanged(auth, (u) => { currentUser = u; isAdmin = !!(u && u.email && u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()); els.adminBar?.classList.toggle("show", isAdmin); if (isAdmin) loadReportsCount(); if ($("profileModalOverlay")?.classList.contains("open")) renderAuthArea(); });
 
 async function init() {
-  applyAppearance(); updateSoundIcon(); updateNavProfileUI(); await loadFirestoreQuotes();
+  applyAppearance(); updateSoundIcon(); updateNavProfileUI(); updateFilterCaption(activeCategory); await loadFirestoreQuotes();
   const p = new URLSearchParams(location.search), profilParam = p.get("profil"), ithafId = p.get("ithaf");
   if (ithafId) {
     const found = allQuotes.find(q => String(q.id) === String(ithafId)) || allQuotes[0];
