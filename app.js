@@ -293,7 +293,6 @@ els.prevQuoteBtn?.addEventListener("click", () => {
   renderQuote(prev, false);
 });
 
-// Kaydırmalı (Swipe) Kart Geçişi (Mobil + Masaüstü)
 let swipeStartX = 0;
 let swipeDeltaX = 0;
 let swipeActive = false;
@@ -320,38 +319,17 @@ function endSwipe() {
     els.mainCard.classList.remove("swiping");
     els.mainCard.style.transform = "";
   }
-
-  if (swipeDeltaX < -70) {
-    showRandomQuote();
-  } else if (swipeDeltaX > 70) {
-    if (historyStack.length > 0) {
-      els.prevQuoteBtn?.click();
-    } else {
-      showRandomQuote();
-    }
-  }
+  if (swipeDeltaX < -70) showRandomQuote();
+  else if (swipeDeltaX > 70) historyStack.length > 0 ? els.prevQuoteBtn?.click() : showRandomQuote();
   swipeDeltaX = 0;
 }
 
-els.mainCard?.addEventListener("touchstart", (e) => {
-  if (e.touches.length === 1) startSwipe(e.touches[0].clientX, e.target);
-}, { passive: true });
-
-els.mainCard?.addEventListener("touchmove", (e) => {
-  if (e.touches.length === 1) moveSwipe(e.touches[0].clientX);
-}, { passive: true });
-
+els.mainCard?.addEventListener("touchstart", (e) => { if (e.touches.length === 1) startSwipe(e.touches[0].clientX, e.target); }, { passive: true });
+els.mainCard?.addEventListener("touchmove", (e) => { if (e.touches.length === 1) moveSwipe(e.touches[0].clientX); }, { passive: true });
 els.mainCard?.addEventListener("touchend", endSwipe);
-
-els.mainCard?.addEventListener("pointerdown", (e) => {
-  if (e.pointerType === "mouse") startSwipe(e.clientX, e.target);
-});
-window.addEventListener("pointermove", (e) => {
-  if (e.pointerType === "mouse" && swipeActive) moveSwipe(e.clientX);
-});
-window.addEventListener("pointerup", (e) => {
-  if (e.pointerType === "mouse" && swipeActive) endSwipe();
-});
+els.mainCard?.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") startSwipe(e.clientX, e.target); });
+window.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse" && swipeActive) moveSwipe(e.clientX); });
+window.addEventListener("pointerup", (e) => { if (e.pointerType === "mouse" && swipeActive) endSwipe(); });
 
 // ======================================================
 // 6. BEĞENİ, TEPKİLER VE YORUMLAR
@@ -408,7 +386,6 @@ els.customEmojiSubmit?.addEventListener("click", () => {
   if (val) { addReaction(val); els.customEmojiInput.value = ""; }
 });
 
-// Yorumlar
 els.toggleCommentsBtn?.addEventListener("click", () => {
   els.commentsDrawer?.classList.toggle("open");
   if (els.commentsDrawer?.classList.contains("open") && currentQuote) loadComments(currentQuote.id);
@@ -432,9 +409,7 @@ async function loadComments(quoteId) {
         ${c.yanitlanan ? `<div class="comment-reply-tag">↳ ${c.yanitlanan} yanıtlandı</div>` : ""}
         <div class="comment-head">
           <strong>${c.yazar || "Anonim"}</strong>
-          <div class="comment-actions">
-            <button type="button" class="text-link-btn reply-btn">Yanıtla</button>
-          </div>
+          <div class="comment-actions"><button type="button" class="text-link-btn reply-btn">Yanıtla</button></div>
         </div>
         <div class="comment-body"></div>`;
       div.querySelector(".comment-body").textContent = c.metin;
@@ -460,11 +435,7 @@ els.commentForm?.addEventListener("submit", async (e) => {
   els.commentTextInput.value = "";
   try {
     await addDoc(collection(db, "yorumlar"), {
-      quoteId: currentQuote.id,
-      yazar,
-      metin,
-      yanitlanan: replyingTo || "",
-      tarih: serverTimestamp()
+      quoteId: currentQuote.id, yazar, metin, yanitlanan: replyingTo || "", tarih: serverTimestamp()
     });
     stats.commentCount = (stats.commentCount || 0) + 1;
     ls.set("sa_stats", stats);
@@ -527,25 +498,14 @@ function computeBadges(myQuotesCount, totalLikes, commentCount) {
   return [
     {
       title: myQuotesCount >= 25 ? "Altın Kalem" : myQuotesCount >= 10 ? "Gümüş Kalem" : "Bronz Kalem",
-      cur: myQuotesCount,
-      target: myQuotesCount >= 10 ? 25 : myQuotesCount >= 3 ? 10 : 3,
-      unit: "paylaşım",
-      unlocked: myQuotesCount >= 3
+      cur: myQuotesCount, target: myQuotesCount >= 10 ? 25 : myQuotesCount >= 3 ? 10 : 3,
+      unit: "paylaşım", unlocked: myQuotesCount >= 3
     },
     {
       title: totalLikes >= 50 ? "İlham Kaynağı" : "Ufak Kıvılcım",
-      cur: totalLikes,
-      target: totalLikes >= 5 ? 50 : 5,
-      unit: "beğeni",
-      unlocked: totalLikes >= 5
+      cur: totalLikes, target: totalLikes >= 5 ? 50 : 5, unit: "beğeni", unlocked: totalLikes >= 5
     },
-    {
-      title: "Söz Dostu",
-      cur: commentCount,
-      target: 15,
-      unit: "yorum",
-      unlocked: commentCount >= 15
-    }
+    { title: "Söz Dostu", cur: commentCount, target: 15, unit: "yorum", unlocked: commentCount >= 15 }
   ];
 }
 
@@ -574,12 +534,8 @@ $("saveProfileBtn")?.addEventListener("click", async () => {
   renderAvatarPreview();
   try {
     await setDoc(doc(db, "okurlar", nick.toLowerCase()), {
-      nickname: nick,
-      bio,
-      avatar: userProfile.avatar || "",
-      anonOpen: userProfile.anonOpen !== false,
-      uid: currentUser?.uid || "",
-      guncelleme: serverTimestamp()
+      nickname: nick, bio, avatar: userProfile.avatar || "", anonOpen: userProfile.anonOpen !== false,
+      uid: currentUser?.uid || "", guncelleme: serverTimestamp()
     }, { merge: true });
     alert("Profilin kaydedildi!");
   } catch {
@@ -733,9 +689,7 @@ $("sendAnonForm")?.addEventListener("submit", async (e) => {
   if (containsProfanity(metin)) { alert("Lütfen saygılı ve temiz bir dil kullan."); return; }
   try {
     await addDoc(collection(db, "anonimMesajlar"), {
-      hedef: activePublicProfile.nickname.toLowerCase(),
-      metin,
-      tarih: serverTimestamp()
+      hedef: activePublicProfile.nickname.toLowerCase(), metin, tarih: serverTimestamp()
     });
     ls.set("sa_last_anon", Date.now());
     $("anonMsgInput").value = "";
@@ -779,211 +733,121 @@ async function renderSearchResults() {
   const term = $("archiveSearchInput")?.value.trim().toLowerCase() || "";
   const list = $("archiveList");
   if (!list) return;
+
   if (activeSearchTab === "quotes") {
     const matches = allQuotes.filter(q =>
-      q.metin.toLowerCase().includes(term) || (q.kaynak || "").toLowerCase().includes(term) || q.kategori.toLowerCase().includes(term)
-    ).slice(0, 40);
+      !term ||
+      (q.metin || "").toLowerCase().includes(term) ||
+      (q.kaynak || "").toLowerCase().includes(term) ||
+      (q.kategori || "").toLowerCase().includes(term)
+    );
     list.innerHTML = matches.length ? "" : `<p class="empty-msg">Eşleşen satır bulunamadı.</p>`;
-    matches.forEach(q => list.appendChild(createQuoteListItem(q, "archiveModalOverlay")));
-  } else {
-    list.innerHTML = `<p class="empty-msg">Okurlar aranıyor...</p>`;
-    try {
-      const snap = await getDocs(collection(db, "okurlar"));
-      const readers = [];
-      snap.forEach(d => readers.push(d.data()));
-      const filtered = readers.filter(r => (r.nickname || "").toLowerCase().includes(term) || (r.bio || "").toLowerCase().includes(term));
-      list.innerHTML = filtered.length ? "" : `<p class="empty-msg">Eşleşen okur profili bulunamadı.</p>`;
-      filtered.forEach(r => {
-        const row = document.createElement("div");
-        row.className = "reader-row";
-        row.innerHTML = `
-          <div class="avatar-circle">${r.avatar ? `<img src="${r.avatar}" alt="">` : `<span>${(r.nickname || "?")[0].toUpperCase()}</span>`}</div>
-          <div><div style="font-weight:600;font-size:0.9rem;">@${r.nickname}</div><div style="font-size:0.78rem;color:var(--text-muted);">${r.bio || "Satır Arası okuru"}</div></div>`;
-        row.addEventListener("click", () => { closeModal("archiveModalOverlay"); openPublicProfile(r.nickname); });
-        list.appendChild(row);
-      });
-    } catch {
-      list.innerHTML = `<p class="empty-msg">Okur listesi şu an alınamadı.</p>`;
-    }
+    matches.slice(0, 40).forEach(q => list.appendChild(createQuoteListItem(q, "archiveModalOverlay")));
+    return;
   }
-}
 
-// ======================================================
-// 9. GÜNÜN DÜELLOSU & 13 ARALIK WRAPPED
-// ======================================================
-$("duelBtn")?.addEventListener("click", () => {
-  const today = new Date().toISOString().slice(0, 10);
-  const seed = parseInt(today.replace(/-/g, ""), 10);
-  const qA = allQuotes[seed % allQuotes.length];
-  const qB = allQuotes[(seed + 17) % allQuotes.length];
-  const voted = ls.get(`sa_duel_${today}`, null);
-  const votes = ls.get(`sa_duel_counts_${today}`, { a: 12 + (seed % 9), b: 10 + (seed % 7) });
-
-  const renderDuel = (choice) => {
-    const total = votes.a + votes.b;
-    const pctA = Math.round((votes.a / total) * 100);
-    const pctB = 100 - pctA;
-    const box = $("duelContainer");
-    if (!box) return;
-    box.className = choice ? "duel-voted" : "";
-    box.innerHTML = `
-      <button type="button" class="duel-option ${choice === "a" ? "voted" : ""}" id="duelA">
-        <div class="list-item-text">“${qA.metin}”</div>
-        <div class="list-item-meta"><span>${qA.kaynak}</span></div>
-        <div class="duel-bar-bg"><div class="duel-bar-fill" style="width:${pctA}%"></div></div>
-        <div class="duel-pct">%${pctA} tercih etti</div>
-      </button>
-      <button type="button" class="duel-option ${choice === "b" ? "voted" : ""}" id="duelB">
-        <div class="list-item-text">“${qB.metin}”</div>
-        <div class="list-item-meta"><span>${qB.kaynak}</span></div>
-        <div class="duel-bar-bg"><div class="duel-bar-fill" style="width:${pctB}%"></div></div>
-        <div class="duel-pct">%${pctB} tercih etti</div>
-      </button>`;
-    if (!choice) {
-      $("duelA")?.addEventListener("click", () => { votes.a++; ls.set(`sa_duel_${today}`, "a"); ls.set(`sa_duel_counts_${today}`, votes); renderDuel("a"); });
-      $("duelB")?.addEventListener("click", () => { votes.b++; ls.set(`sa_duel_${today}`, "b"); ls.set(`sa_duel_counts_${today}`, votes); renderDuel("b"); });
-    }
-  };
-  renderDuel(voted);
-  openModal("duelModalOverlay");
-});
-
-function checkWrappedBanner() {
-  const now = new Date();
-  const isDec13 = (now.getMonth() === 11 && now.getDate() >= 13);
-  $("wrappedBanner")?.classList.toggle("show", isDec13 || isAdmin);
-}
-
-$("openWrappedBtn")?.addEventListener("click", () => {
-  const topCat = Object.entries(stats.catCounts || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || "Kitap";
-  if ($("wrappedContent")) {
-    $("wrappedContent").innerHTML = `
-      <div style="font-size:0.78rem;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);margin-bottom:6px;">✦ Satır Arası ${new Date().getFullYear()}</div>
-      <h3 style="font-family:'Lora',serif;font-size:1.3rem;margin-bottom:6px;">${userProfile.nickname || "Okur"} · Yılın Özeti</h3>
-      <div class="wrapped-stat-grid">
-        <div class="wrapped-stat"><span>Okunan Satır</span><strong>${stats.readCount || 0}</strong></div>
-        <div class="wrapped-stat"><span>En Uzun Seri</span><strong>${stats.streak || 1} Gün</strong></div>
-        <div class="wrapped-stat"><span>Favori Kategori</span><strong>${topCat}</strong></div>
-        <div class="wrapped-stat"><span>Beğenilenler</span><strong>${favIds.length}</strong></div>
-      </div>
-      <p style="font-size:0.82rem;color:var(--text-muted);">Bu yıl kelimelerin arasında güzel izler bıraktın.</p>`;
-  }
-  openModal("wrappedModalOverlay");
-});
-
-$("shareWrappedBtn")?.addEventListener("click", () => {
-  if (!currentQuote) return;
-  downloadStoryCard({
-    kategori: "13 ARALIK ÖZETİ",
-    metin: `${stats.readCount || 0} satır okudum, ${stats.streak || 1} gün seri yaptım.`,
-    kaynak: `${userProfile.nickname || "Satır Arası"} · ${new Date().getFullYear()}`
-  });
-});
-
-// ======================================================
-// 10. ALINTI EKLEME, PAYLAŞMA, İTHAF, POPÜLER, HAFTANIN SORUSU
-// ======================================================
-$("openModalBtn")?.addEventListener("click", () => {
-  if ($("editId")) $("editId").value = "";
-  if ($("formModalTitle")) $("formModalTitle").textContent = "Yeni Satır Ekle";
-  $("quoteForm")?.reset();
-  if ($("inputSongUrl")) $("inputSongUrl").value = "";
-  openModal("addModalOverlay");
-});
-
-$("quoteForm")?.addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const metin = $("inputText")?.value.trim();
-  const kategori = $("inputCategory")?.value || "Kitap";
-  const kaynak = $("inputAuthor")?.value.trim() || userProfile.nickname || "Anonim";
-  const sarkiUrl = $("inputSongUrl")?.value.trim() || "";
-  const editId = $("editId")?.value || "";
-  if (!metin) return;
-
+  list.innerHTML = `<p class="empty-msg">Okurlar aranıyor...</p>`;
   try {
-    if (editId && !editId.startsWith("def-")) {
-      await updateDoc(doc(db, "alintilar", editId), { metin, kategori, kaynak, sarkiUrl });
-      const target = allQuotes.find(q => q.id === editId);
-      if (target) { target.metin = metin; target.kategori = kategori; target.kaynak = kaynak; target.sarkiUrl = sarkiUrl; renderQuote(target, false); }
-    } else {
-      const ref = await addDoc(collection(db, "alintilar"), {
-        metin, kategori, kaynak, sarkiUrl, begeni: 0, tepkiler: {}, yorumSayisi: 0,
-        kurucuSecimi: false, ekleyen: userProfile.nickname || "", tarih: serverTimestamp()
+    const snap = await getDocs(query(collection(db, "okurlar"), limit(40)));
+    const readers = [];
+    snap.forEach(d => readers.push({ id: d.id, ...d.data() }));
+    const filtered = readers.filter(r =>
+      !term ||
+      (r.nickname || "").toLowerCase().includes(term) ||
+      (r.bio || "").toLowerCase().includes(term)
+    );
+    list.innerHTML = filtered.length ? "" : `<p class="empty-msg">Eşleşen okur bulunamadı.</p>`;
+    filtered.forEach(r => {
+      const div = document.createElement("div");
+      div.className = "reader-row";
+      const initial = (r.nickname || "?").slice(0, 1).toUpperCase();
+      div.innerHTML = `
+        <div class="avatar-circle">${r.avatar ? `<img src="${r.avatar}" alt="">` : `<span>${initial}</span>`}</div>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:600;font-size:0.9rem;">@${r.nickname || r.id}</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.bio || "Satır Arası okuru"}</div>
+        </div>`;
+      div.addEventListener("click", () => {
+        closeModal("archiveModalOverlay");
+        openPublicProfile(r.nickname || r.id);
       });
-      const yeni = { id: ref.id, metin, kategori, kaynak, sarkiUrl, begeni: 0, tepkiler: {}, yorumSayisi: 0, ekleyen: userProfile.nickname || "" };
-      allQuotes.unshift(yeni);
-      filteredQuotes.unshift(yeni);
-      renderQuote(yeni, true);
-    }
-    closeModal("addModalOverlay");
+      list.appendChild(div);
+    });
   } catch {
-    alert("Kaydedilemedi.");
+    list.innerHTML = `<p class="empty-msg">Okur listesi şu an yüklenemedi.</p>`;
   }
-});
-
-function downloadStoryCard(q) {
-  const c = $("storyCanvas");
-  if (!c) return;
-  const ctx = c.getContext("2d");
-  const style = getComputedStyle(document.body);
-  ctx.fillStyle = style.getPropertyValue("--bg-color").trim() || "#f6f4f0";
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.fillStyle = style.getPropertyValue("--accent").trim() || "#8c5e58";
-  ctx.font = "500 34px Inter, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText(`✦  ${q.kategori.toUpperCase()}  ✦`, 540, 620);
-
-  ctx.fillStyle = style.getPropertyValue("--text-main").trim() || "#2b2927";
-  ctx.font = "52px Lora, Georgia, serif";
-  const words = `“${q.metin}”`.split(" ");
-  let line = "", y = 780;
-  for (const w of words) {
-    const test = line + w + " ";
-    if (ctx.measureText(test).width > 840 && line) { ctx.fillText(line.trim(), 540, y); line = w + " "; y += 78; }
-    else line = test;
-  }
-  ctx.fillText(line.trim(), 540, y);
-
-  ctx.fillStyle = style.getPropertyValue("--text-muted").trim() || "#78736e";
-  ctx.font = "italic 36px Lora, Georgia, serif";
-  ctx.fillText(`— ${q.kaynak || "Anonim"}`, 540, y + 110);
-  ctx.font = "500 28px Inter, sans-serif";
-  ctx.fillText("✦ Satır Arası", 540, 1740);
-
-  const a = document.createElement("a");
-  a.download = "satir-arasi.png";
-  a.href = c.toDataURL("image/png");
-  a.click();
 }
 
-els.shareBtn?.addEventListener("click", () => currentQuote && downloadStoryCard(currentQuote));
-els.copyBtn?.addEventListener("click", () => {
-  if (!currentQuote || !els.copyBtn) return;
-  navigator.clipboard.writeText(`“${currentQuote.metin}” — ${currentQuote.kaynak || "Anonim"}`);
-  els.copyBtn.textContent = "Kopyalandı";
-  setTimeout(() => (els.copyBtn.textContent = "Kopyala"), 1500);
-});
+// ======================================================
+// 9. GÜNÜN DÜELLOSU, POPÜLER & KOLEKSİYONLAR
+// ======================================================
+let currentDuelPair = [];
+let duelVotes = ls.get("sa_duel_votes", {});
+
+function pickDuelPair() {
+  if (allQuotes.length < 2) return [allQuotes[0], allQuotes[0]].filter(Boolean);
+  const pool = [...allQuotes];
+  const a = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+  const b = pool[Math.floor(Math.random() * pool.length)];
+  return [a, b];
+}
+
+function renderDuel() {
+  const container = $("duelContainer");
+  if (!container) return;
+  currentDuelPair = pickDuelPair();
+  const key = currentDuelPair.map(q => q.id).sort().join("_");
+  const votes = duelVotes[key] || { a: 0, b: 0, picked: "" };
+  const total = (votes.a || 0) + (votes.b || 0);
+
+  container.innerHTML = "";
+  currentDuelPair.forEach((q, idx) => {
+    const side = idx === 0 ? "a" : "b";
+    const pct = total > 0 ? Math.round(((votes[side] || 0) / total) * 100) : 50;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `duel-option ${votes.picked ? "duel-voted" : ""} ${votes.picked === side ? "voted" : ""}`;
+    btn.innerHTML = `
+      <div class="list-item-text">“${q.metin}”</div>
+      <div class="list-item-meta"><span>${q.kaynak || "Anonim"}</span><span>${q.kategori}</span></div>
+      <div class="duel-bar-bg"><div class="duel-bar-fill" style="width:${pct}%"></div></div>
+      <div class="duel-pct">%${pct} oy</div>`;
+    btn.addEventListener("click", async () => {
+      votes[side] = (votes[side] || 0) + 1;
+      votes.picked = side;
+      duelVotes[key] = votes;
+      ls.set("sa_duel_votes", duelVotes);
+      try { await setDoc(doc(db, "duellolar", key), { a: votes.a, b: votes.b, guncelleme: serverTimestamp() }, { merge: true }); } catch {}
+      renderDuel();
+    });
+    container.appendChild(btn);
+  });
+
+  const refreshBtn = document.createElement("button");
+  refreshBtn.type = "button";
+  refreshBtn.className = "btn-secondary";
+  refreshBtn.style.width = "100%";
+  refreshBtn.style.justifyContent = "center";
+  refreshBtn.style.marginTop = "6px";
+  refreshBtn.textContent = "Yeni Düello Çifti";
+  refreshBtn.addEventListener("click", renderDuel);
+  container.appendChild(refreshBtn);
+}
+
+$("duelBtn")?.addEventListener("click", () => { renderDuel(); openModal("duelModalOverlay"); });
 
 $("popularBtn")?.addEventListener("click", () => {
-  const top = [...allQuotes].sort((a, b) => (b.begeni || 0) - (a.begeni || 0)).slice(0, 20);
   const list = $("popList");
   if (!list) return;
+  const sorted = [...allQuotes].sort((a, b) => (b.begeni || 0) - (a.begeni || 0)).slice(0, 20);
   list.innerHTML = "";
-  top.forEach(q => list.appendChild(createQuoteListItem(q, "popModalOverlay")));
+  sorted.forEach(q => {
+    const div = createQuoteListItem(q, "popModalOverlay");
+    const meta = div.querySelector(".list-item-meta");
+    if (meta) meta.innerHTML = `<span>${q.kaynak || "Anonim"}</span><span>♥ ${q.begeni || 0}</span>`;
+    list.appendChild(div);
+  });
   openModal("popModalOverlay");
-});
-
-els.giftBtn?.addEventListener("click", () => openModal("giftModalOverlay"));
-$("copyGiftLinkBtn")?.addEventListener("click", () => {
-  if (!currentQuote) return;
-  const from = $("giftFromInput")?.value.trim() || "";
-  const note = $("giftNoteInput")?.value.trim() || "";
-  const params = new URLSearchParams({ id: currentQuote.id });
-  if (from) params.set("kimden", from);
-  if (note) params.set("not", note);
-  navigator.clipboard.writeText(`${location.origin}${location.pathname}?${params.toString()}`);
-  alert("Zarf linki kopyalandı!");
-  closeModal("giftModalOverlay");
 });
 
 $("saveToColBtn")?.addEventListener("click", () => {
@@ -991,142 +855,385 @@ $("saveToColBtn")?.addEventListener("click", () => {
   const list = $("colSelectList");
   if (!list) return;
   list.innerHTML = "";
-  myCollections.forEach(c => {
-    const has = c.items.includes(currentQuote.id);
+  myCollections.forEach(col => {
+    const exists = col.items.includes(currentQuote.id);
     const btn = document.createElement("button");
-    btn.className = `col-chip ${has ? "active" : ""}`;
-    btn.style.margin = "0 6px 6px 0";
-    btn.textContent = `${has ? "✓ " : "+ "}${c.name}`;
+    btn.type = "button";
+    btn.className = `col-chip ${exists ? "active" : ""}`;
+    btn.textContent = `${exists ? "✓ " : ""}${col.name} (${col.items.length})`;
     btn.addEventListener("click", () => {
-      if (has) c.items = c.items.filter(id => id !== currentQuote.id);
-      else c.items.push(currentQuote.id);
+      if (exists) col.items = col.items.filter(id => id !== currentQuote.id);
+      else col.items.push(currentQuote.id);
       ls.set("sa_cols", myCollections);
-      closeModal("collectionModalOverlay");
+      $("saveToColBtn")?.click();
     });
     list.appendChild(btn);
   });
   openModal("collectionModalOverlay");
 });
+
 $("createColBtn")?.addEventListener("click", () => {
   const name = $("newColNameInput")?.value.trim();
   if (!name) return;
   myCollections.push({ id: `col-${Date.now()}`, name, items: currentQuote ? [currentQuote.id] : [] });
   ls.set("sa_cols", myCollections);
-  if ($("newColNameInput")) $("newColNameInput").value = "";
-  closeModal("collectionModalOverlay");
+  $("newColNameInput").value = "";
+  $("saveToColBtn")?.click();
 });
 
-$("weeklyBtn")?.addEventListener("click", () => {
-  if ($("weeklyQuestionText")) {
-    $("weeklyQuestionText").textContent = ls.get("sa_weekly_q", "Seni en çok etkileyen tek bir kitap veya şarkı cümlesi hangisi?");
-  }
+// ======================================================
+// 10. HAFTANIN SORUSU, RAPORLAR & WRAPPED
+// ======================================================
+let currentWeeklyQuestion = "Bu hafta seni en çok düşündüren cümle neydi?";
+
+async function loadWeeklyQuestion() {
+  const qEl = $("weeklyQuestionText");
+  const listEl = $("weeklyAnswersList");
+  if (qEl) qEl.textContent = currentWeeklyQuestion;
   if ($("adminWeeklyEdit")) $("adminWeeklyEdit").style.display = isAdmin ? "block" : "none";
-  openModal("weeklyModalOverlay");
+  if ($("weeklyQuestionInput")) $("weeklyQuestionInput").value = currentWeeklyQuestion;
+
+  try {
+    const qSnap = await getDoc(doc(db, "ayarlar", "haftaninSorusu"));
+    if (qSnap.exists() && qSnap.data().soru) {
+      currentWeeklyQuestion = qSnap.data().soru;
+      if (qEl) qEl.textContent = currentWeeklyQuestion;
+      if ($("weeklyQuestionInput")) $("weeklyQuestionInput").value = currentWeeklyQuestion;
+    }
+  } catch {}
+
+  if (!listEl) return;
+  listEl.innerHTML = `<p class="empty-msg">Yanıtlar yükleniyor...</p>`;
+  try {
+    const snap = await getDocs(query(collection(db, "haftaninCevaplari"), orderBy("tarih", "desc"), limit(30)));
+    if (snap.empty) { listEl.innerHTML = `<p class="empty-msg">İlk cevabı sen bırak.</p>`; return; }
+    listEl.innerHTML = "";
+    snap.forEach(d => {
+      const a = d.data();
+      const div = document.createElement("div");
+      div.className = "comment-item";
+      div.innerHTML = `<div class="comment-head"><strong>${a.yazar || "Anonim"}</strong></div><div class="comment-body"></div>`;
+      div.querySelector(".comment-body").textContent = a.metin;
+      listEl.appendChild(div);
+    });
+  } catch {
+    listEl.innerHTML = `<p class="empty-msg">Yanıtlar şu an yüklenemedi.</p>`;
+  }
+}
+
+$("weeklyBtn")?.addEventListener("click", () => { loadWeeklyQuestion(); openModal("weeklyModalOverlay"); });
+
+$("saveWeeklyQBtn")?.addEventListener("click", async () => {
+  if (!isAdmin) return;
+  const val = $("weeklyQuestionInput")?.value.trim();
+  if (!val) return;
+  try {
+    await setDoc(doc(db, "ayarlar", "haftaninSorusu"), { soru: val, guncelleme: serverTimestamp() }, { merge: true });
+    currentWeeklyQuestion = val;
+    if ($("weeklyQuestionText")) $("weeklyQuestionText").textContent = val;
+    alert("Haftanın sorusu güncellendi.");
+  } catch {
+    alert("Güncellenemedi.");
+  }
 });
-$("saveWeeklyQBtn")?.addEventListener("click", () => {
-  const q = $("weeklyQuestionInput")?.value.trim();
-  if (q && $("weeklyQuestionInput")) {
-    ls.set("sa_weekly_q", q);
-    if ($("weeklyQuestionText")) $("weeklyQuestionText").textContent = q;
-    $("weeklyQuestionInput").value = "";
+
+$("weeklyAnswerForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const input = $("weeklyAnswerInput");
+  const metin = input?.value.trim();
+  if (!metin) return;
+  input.value = "";
+  try {
+    await addDoc(collection(db, "haftaninCevaplari"), {
+      yazar: userProfile.nickname || currentUser?.displayName || "Anonim", metin, tarih: serverTimestamp()
+    });
+    loadWeeklyQuestion();
+  } catch {
+    alert("Cevap gönderilemedi.");
   }
 });
 
 $("reportCardBtn")?.addEventListener("click", async () => {
   if (!currentQuote) return;
-  if (!confirm("Bu içeriği yöneticiye bildirmek istiyor musun?")) return;
   try {
-    await addDoc(collection(db, "bildirimler"), { quoteId: currentQuote.id, metin: currentQuote.metin, tarih: serverTimestamp() });
-    alert("Bildirimin iletildi.");
-  } catch {}
-});
-
-els.adminFeaturedBtn?.addEventListener("click", async () => {
-  if (!isAdmin || !currentQuote) return;
-  currentQuote.kurucuSecimi = !currentQuote.kurucuSecimi;
-  els.featuredBadge?.classList.toggle("show", currentQuote.kurucuSecimi);
-  els.adminFeaturedBtn.classList.toggle("active", currentQuote.kurucuSecimi);
-  if (!currentQuote.id.startsWith("def-")) {
-    try { await updateDoc(doc(db, "alintilar", currentQuote.id), { kurucuSecimi: currentQuote.kurucuSecimi }); } catch {}
+    await addDoc(collection(db, "bildirimler"), {
+      quoteId: currentQuote.id, metin: currentQuote.metin, kaynak: currentQuote.kaynak || "Anonim",
+      bildiren: userProfile.nickname || currentUser?.email || "Anonim", tarih: serverTimestamp()
+    });
+    alert("Bildirimin alındı, teşekkürler.");
+  } catch {
+    alert("Bildirim gönderilemedi.");
   }
 });
 
-els.adminEditBtn?.addEventListener("click", () => {
-  if (!isAdmin || !currentQuote) return;
-  if ($("editId")) $("editId").value = currentQuote.id;
-  if ($("formModalTitle")) $("formModalTitle").textContent = "Satırı Düzenle";
-  if ($("inputCategory")) $("inputCategory").value = currentQuote.kategori;
-  if ($("inputText")) $("inputText").value = currentQuote.metin;
-  if ($("inputAuthor")) $("inputAuthor").value = currentQuote.kaynak || "";
-  if ($("inputSongUrl")) $("inputSongUrl").value = currentQuote.sarkiUrl || "";
+async function loadReportsCount() {
+  if (!isAdmin || !els.reportsBtn) return;
+  try {
+    const snap = await getDocs(collection(db, "bildirimler"));
+    els.reportsBtn.style.display = snap.size > 0 ? "inline-flex" : "none";
+    if (els.reportsCount) els.reportsCount.textContent = String(snap.size);
+  } catch {}
+}
+
+$("reportsBtn")?.addEventListener("click", async () => {
+  const list = $("reportsList");
+  if (!list) return;
+  list.innerHTML = `<p class="empty-msg">Bildirimler yükleniyor...</p>`;
+  openModal("reportsModalOverlay");
+  try {
+    const snap = await getDocs(collection(db, "bildirimler"));
+    list.innerHTML = snap.empty ? `<p class="empty-msg">Bekleyen bildirim yok.</p>` : "";
+    snap.forEach(d => {
+      const r = d.data();
+      const div = document.createElement("div");
+      div.className = "list-item";
+      div.innerHTML = `
+        <div class="list-item-text">“${r.metin || ""}”</div>
+        <div class="list-item-meta"><span>${r.bildiren || "Anonim"}</span><button type="button" class="text-link-btn del-rep">Kapat</button></div>`;
+      div.querySelector(".del-rep")?.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        await deleteDoc(doc(db, "bildirimler", d.id));
+        div.remove();
+        loadReportsCount();
+      });
+      list.appendChild(div);
+    });
+  } catch {
+    list.innerHTML = `<p class="empty-msg">Bildirimler yüklenemedi.</p>`;
+  }
+});
+
+function checkWrappedBanner() {
+  const isDec13 = new Date().toISOString().slice(5, 10) === "12-13";
+  $("wrappedBanner")?.classList.toggle("show", isDec13 || (stats.readCount || 0) >= 10);
+}
+
+$("openWrappedBtn")?.addEventListener("click", () => {
+  const topCat = Object.entries(stats.catCounts || {}).sort((a, b) => b[1] - a[1])[0]?.[0] || "Kitap";
+  $("wrappedContent").innerHTML = `
+    <div style="font-family:'Lora',serif;font-size:1.15rem;margin-bottom:6px;">Satır Arası Okuma Özetin</div>
+    <div style="font-size:0.84rem;color:var(--text-muted);">Bu yıl satırların arasında iz bıraktın.</div>
+    <div class="wrapped-stat-grid">
+      <div class="wrapped-stat"><span>Okunan Kart</span><strong>${stats.readCount || 0}</strong></div>
+      <div class="wrapped-stat"><span>Favori Satır</span><strong>${favIds.length}</strong></div>
+      <div class="wrapped-stat"><span>En Sevilen Tür</span><strong>${topCat}</strong></div>
+      <div class="wrapped-stat"><span>Okuma Serisi</span><strong>${stats.streak || 1} gün</strong></div>
+    </div>`;
+  openModal("wrappedModalOverlay");
+});
+
+// ======================================================
+// 11. ALINTI EKLEME / DÜZENLEME, PAYLAŞ, KOPYALA & İTHAF
+// ======================================================
+$("openModalBtn")?.addEventListener("click", () => {
+  $("editId").value = "";
+  $("formModalTitle").textContent = "Yeni Satır Ekle";
+  $("submitBtn").textContent = "Ekle";
+  $("quoteForm")?.reset();
   openModal("addModalOverlay");
 });
 
-els.adminDeleteBtn?.addEventListener("click", async () => {
-  if (!isAdmin || !currentQuote || currentQuote.id.startsWith("def-")) return;
-  if (!confirm("Bu satırı kalıcı olarak silmek istiyor musun?")) return;
+$("quoteForm")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const metin = $("inputText")?.value.trim();
+  if (!metin) return;
+  const kategori = $("inputCategory")?.value || "Kitap";
+  const kaynak = $("inputAuthor")?.value.trim() || userProfile.nickname || "Anonim";
+  const sarkiUrl = $("inputSongUrl")?.value.trim() || "";
+  const ekleyen = userProfile.nickname || currentUser?.displayName || "";
+  const editId = $("editId")?.value;
+
+  const payload = { metin, kategori, kaynak, sarkiUrl, ekleyen };
   try {
-    await deleteDoc(doc(db, "alintilar", currentQuote.id));
+    if (editId && !editId.startsWith("def-")) {
+      await updateDoc(doc(db, "alintilar", editId), payload);
+      const target = allQuotes.find(q => q.id === editId);
+      if (target) Object.assign(target, payload);
+    } else {
+      const ref = await addDoc(collection(db, "alintilar"), { ...payload, begeni: 0, yorumSayisi: 0, tarih: serverTimestamp() });
+      allQuotes.unshift({ id: ref.id, ...payload, begeni: 0, yorumSayisi: 0 });
+    }
+    filteredQuotes = activeCategory === "Tümü" ? [...allQuotes] : allQuotes.filter(q => q.kategori === activeCategory);
+    closeModal("addModalOverlay");
+    renderQuote(allQuotes[0], true);
+  } catch {
+    alert("Satır kaydedilemedi.");
+  }
+});
+
+$("adminEditBtn")?.addEventListener("click", () => {
+  if (!currentQuote || !isAdmin) return;
+  $("editId").value = currentQuote.id;
+  $("formModalTitle").textContent = "Satırı Düzenle";
+  $("submitBtn").textContent = "Kaydet";
+  $("inputCategory").value = currentQuote.kategori || "Kitap";
+  $("inputText").value = currentQuote.metin || "";
+  $("inputAuthor").value = currentQuote.kaynak || "";
+  $("inputSongUrl").value = currentQuote.sarkiUrl || "";
+  openModal("addModalOverlay");
+});
+
+$("adminDeleteBtn")?.addEventListener("click", async () => {
+  if (!currentQuote || !isAdmin) return;
+  if (!confirm("Bu satırı silmek istediğine emin misin?")) return;
+  try {
+    if (!currentQuote.id.startsWith("def-")) await deleteDoc(doc(db, "alintilar", currentQuote.id));
     allQuotes = allQuotes.filter(q => q.id !== currentQuote.id);
-    applyFilter(activeCategory);
+    filteredQuotes = filteredQuotes.filter(q => q.id !== currentQuote.id);
+    showRandomQuote();
+  } catch {
+    alert("Silinemedi.");
+  }
+});
+
+$("adminFeaturedBtn")?.addEventListener("click", async () => {
+  if (!currentQuote || !isAdmin) return;
+  const nextVal = !currentQuote.kurucuSecimi;
+  currentQuote.kurucuSecimi = nextVal;
+  els.adminFeaturedBtn?.classList.toggle("active", nextVal);
+  els.featuredBadge?.classList.toggle("show", nextVal);
+  try {
+    if (!currentQuote.id.startsWith("def-")) {
+      await updateDoc(doc(db, "alintilar", currentQuote.id), { kurucuSecimi: nextVal });
+    }
   } catch {}
 });
 
+$("copyBtn")?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  navigator.clipboard?.writeText(`“${currentQuote.metin}” — ${currentQuote.kaynak || "Anonim"}`);
+  alert("Satır kopyalandı.");
+});
+
+els.shareBtn?.addEventListener("click", async () => {
+  if (!currentQuote) return;
+  const text = `“${currentQuote.metin}” — ${currentQuote.kaynak || "Anonim"}\n${location.href}`;
+  if (navigator.share) {
+    try { await navigator.share({ title: "Satır Arası", text }); return; } catch {}
+  }
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  try { await navigator.clipboard?.writeText(text); } catch {}
+  window.open(waUrl, "_blank", "noopener,noreferrer");
+});
+
+let selectedGiftAnim = "envelope";
+let selectedGiftTheme = "light";
+
+document.querySelectorAll("[data-gift-anim]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedGiftAnim = btn.dataset.giftAnim;
+    document.querySelectorAll("[data-gift-anim]").forEach(b => b.classList.toggle("active", b.dataset.giftAnim === selectedGiftAnim));
+  });
+});
+
+document.querySelectorAll("[data-gift-theme]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    selectedGiftTheme = btn.dataset.giftTheme;
+    document.querySelectorAll("[data-gift-theme]").forEach(b => b.classList.toggle("active", b.dataset.giftTheme === selectedGiftTheme));
+  });
+});
+
+els.giftBtn?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  $("giftFromInput").value = userProfile.nickname || "";
+  $("giftNoteInput").value = "";
+  openModal("giftModalOverlay");
+});
+
+$("copyGiftLinkBtn")?.addEventListener("click", () => {
+  if (!currentQuote) return;
+  const params = new URLSearchParams({
+    ithaf: String(currentQuote.id),
+    anim: selectedGiftAnim,
+    tema: selectedGiftTheme
+  });
+  const from = $("giftFromInput")?.value.trim();
+  const note = $("giftNoteInput")?.value.trim();
+  if (from) params.set("kimden", from);
+  if (note) params.set("not", note);
+  const url = `${location.origin}${location.pathname}?${params.toString()}`;
+  navigator.clipboard?.writeText(url).catch(() => {});
+  stats.giftCount = (stats.giftCount || 0) + 1;
+  ls.set("sa_stats", stats);
+  closeModal("giftModalOverlay");
+  alert("İthaf linki kopyalandı!");
+});
+
+$("openEnvelopeBtn")?.addEventListener("click", () => {
+  const overlay = $("envelopeModalOverlay");
+  if (!overlay) return;
+  overlay.classList.add("opening");
+  setTimeout(() => {
+    overlay.classList.remove("opening");
+    closeModal("envelopeModalOverlay");
+  }, 1150);
+});
+
 // ======================================================
-// 11. BAŞLATMA VE FIREBASE VERİ ÇEKME
+// 12. REHBER, BAŞLANGIÇ & FIREBASE YÜKLEME
 // ======================================================
+$("guideBtn")?.addEventListener("click", () => openModal("guideModalOverlay"));
+
+async function loadFirestoreQuotes() {
+  try {
+    const snap = await getDocs(query(collection(db, "alintilar"), orderBy("tarih", "desc"), limit(120)));
+    const remote = [];
+    snap.forEach(d => remote.push({ id: d.id, ...d.data() }));
+    if (remote.length) {
+      allQuotes = [...remote, ...varsayilanAlintilar];
+      filteredQuotes = [...allQuotes];
+    }
+  } catch {}
+}
+
 onAuthStateChanged(auth, (user) => {
   currentUser = user;
-  isAdmin = !!(user && user.email === ADMIN_EMAIL);
-  if (els.adminBar) els.adminBar.classList.toggle("show", isAdmin);
-  checkWrappedBanner();
+  isAdmin = !!(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
+  els.adminBar?.classList.toggle("show", isAdmin);
+  if (isAdmin) loadReportsCount();
+  if ($("profileModalOverlay")?.classList.contains("open")) renderAuthArea();
 });
 
 async function init() {
   applyAppearance();
   updateSoundIcon();
   updateNavProfileUI();
-
-  try {
-    const snap = await getDocs(collection(db, "alintilar"));
-    const fbQuotes = [];
-    snap.forEach(d => fbQuotes.push({ id: d.id, ...d.data() }));
-    allQuotes = [...fbQuotes, ...varsayilanAlintilar];
-    filteredQuotes = [...allQuotes];
-  } catch {}
+  await loadFirestoreQuotes();
 
   const params = new URLSearchParams(location.search);
   const profilParam = params.get("profil");
-  const idParam = params.get("id");
-  const notParam = params.get("not");
-  const kimdenParam = params.get("kimden");
+  const ithafId = params.get("ithaf");
 
-  if (idParam) {
-    const found = allQuotes.find(q => q.id === idParam);
-    if (found) {
-      renderQuote(found, false);
-      if (notParam) {
-        if ($("envelopeTitle")) $("envelopeTitle").textContent = kimdenParam ? `${kimdenParam} sana bir satır bıraktı` : "Sana bir satır bırakıldı";
-        if ($("envelopeNotePreview")) $("envelopeNotePreview").textContent = `“${notParam}”`;
-        openModal("envelopeModalOverlay");
-        if ($("openEnvelopeBtn")) {
-          $("openEnvelopeBtn").onclick = () => {
-            closeModal("envelopeModalOverlay");
-            if (els.dedicationBanner) {
-              els.dedicationBanner.textContent = `${kimdenParam ? kimdenParam + ": " : ""}“${notParam}”`;
-              els.dedicationBanner.classList.add("show");
-            }
-          };
-        }
-      }
-    } else {
-      showRandomQuote();
+  if (ithafId) {
+    const found = allQuotes.find(q => String(q.id) === String(ithafId)) || allQuotes[0];
+    renderQuote(found, false);
+    const anim = params.get("anim") || "envelope";
+    const tema = params.get("tema") || "light";
+    const kimden = params.get("kimden") || "";
+    const not = params.get("not") || "";
+    const envOverlay = $("envelopeModalOverlay");
+    if (envOverlay) {
+      envOverlay.dataset.giftAnim = anim;
+      envOverlay.dataset.giftTheme = tema;
     }
+    if ($("envelopeTitle")) $("envelopeTitle").textContent = kimden ? `${kimden} sana bir satır bıraktı` : "Sana bir satır bırakıldı";
+    if ($("envelopeNotePreview")) $("envelopeNotePreview").textContent = not ? `“${not}”` : `“${found.metin}”`;
+    if (els.dedicationBanner) {
+      els.dedicationBanner.textContent = kimden ? `✦ ${kimden} tarafından sana ithaf edildi` : "✦ Sana ithaf edilen bir satır";
+      els.dedicationBanner.classList.add("show");
+    }
+    openModal("envelopeModalOverlay");
   } else {
-    showRandomQuote();
+    const daily = allQuotes.find(q => q.id === getDailyQuoteId()) || allQuotes[0];
+    renderQuote(daily, false);
   }
 
-  if (profilParam) openPublicProfile(profilParam);
+  if (profilParam) {
+    setTimeout(() => openPublicProfile(profilParam), 350);
+  } else if (!ls.get("sa_guide_seen", false)) {
+    ls.set("sa_guide_seen", true);
+    setTimeout(() => openModal("guideModalOverlay"), 550);
+  }
 }
 
 init();
