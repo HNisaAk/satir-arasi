@@ -16,7 +16,7 @@
   <!-- Üst Menü -->
   <header class="topbar">
     <div class="brand-group">
-      <div class="brand" id="brandHome">✦ Satır Arası</div>
+      <div class="brand" id="brandHome">Satır Arası</div>
       <div class="greeting-line" id="greetingLine"></div>
     </div>
     <nav class="nav-links">
@@ -43,7 +43,7 @@
       <span class="nav-divider"></span>
       <button class="nav-btn" id="guideBtn" title="Nasıl Kullanılır?">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-        Rehber
+        Nasıl Kullanılır?
       </button>
       <button class="nav-btn" id="appearanceBtn" title="Tema, Yazı Tipi ve Geçiş Ayarları">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
@@ -61,7 +61,7 @@
   <div class="main-wrap">
     <div class="filters" id="filters">
       <button class="filter-btn active" data-cat="Tümü">Tümü</button>
-      <button class="filter-btn" data-cat="Kurucu">✦ N.A.</button>
+      <button class="filter-btn" data-cat="Kurucu">N.A.</button>
       <button class="filter-btn" data-cat="Kitap">Kitap</button>
       <button class="filter-btn" data-cat="Film">Film</button>
       <button class="filter-btn" data-cat="Şarkı">Şarkı</button>
@@ -82,7 +82,7 @@
           </button>
         </div>
         <div class="admin-bar" id="adminBar">
-          <button class="admin-btn" id="adminFeaturedBtn">✦ N.A.</button>
+          <button class="admin-btn" id="adminFeaturedBtn">N.A.</button>
           <button class="admin-btn" id="adminEditBtn">Düzenle</button>
           <button class="admin-btn danger" id="adminDeleteBtn">Sil</button>
         </div>
@@ -91,7 +91,7 @@
       <div class="badges">
         <span class="category" id="category">Satır Arası</span>
         <span class="sub-badge" id="dailyBadge">Günün Satırı</span>
-        <span class="sub-badge na-badge" id="featuredBadge">✦ N.A.</span>
+        <span class="sub-badge na-badge" id="featuredBadge">N.A.</span>
       </div>
 
       <div class="quote-wrapper" id="quoteWrapper">
@@ -104,7 +104,7 @@
           <span id="heartIcon">♡</span> <span id="likeCount">0</span>
         </button>
         <div id="dynamicReactions" style="display:contents;"></div>
-        <button class="react-btn" id="addEmojiBtn" title="Emoji tepkisi bırak">+</button>
+        <button class="react-btn" id="addEmojiBtn" title="Tepki bırak">+</button>
         <button class="react-btn" id="toggleCommentsBtn" title="Yorumları aç/kapat">
           <svg viewBox="0 0 24 24" style="width:14px;height:14px;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
           <span id="commentCount">0</span>
@@ -112,15 +112,15 @@
 
         <div class="emoji-popover" id="emojiPopover">
           <div class="emoji-quick">
-            <button type="button" class="emoji-opt" data-emoji="💭">💭</button>
-            <button type="button" class="emoji-opt" data-emoji="✨">✨</button>
-            <button type="button" class="emoji-opt" data-emoji="🥀">🥀</button>
-            <button type="button" class="emoji-opt" data-emoji="🌙">🌙</button>
-            <button type="button" class="emoji-opt" data-emoji="🤍">🤍</button>
-            <button type="button" class="emoji-opt" data-emoji="🍂">🍂</button>
+            <button type="button" class="emoji-opt" data-emoji="Not">Not</button>
+            <button type="button" class="emoji-opt" data-emoji="İz">İz</button>
+            <button type="button" class="emoji-opt" data-emoji="Sızı">Sızı</button>
+            <button type="button" class="emoji-opt" data-emoji="Gece">Gece</button>
+            <button type="button" class="emoji-opt" data-emoji="Saf">Saf</button>
+            <button type="button" class="emoji-opt" data-emoji="Güz">Güz</button>
           </div>
           <div class="emoji-custom-row">
-            <input type="text" id="customEmojiInput" placeholder="İstediğin emoji..." maxlength="4">
+            <input type="text" id="customEmojiInput" placeholder="Kısa etiket veya simge..." maxlength="6">
             <button type="button" class="btn-primary" id="customEmojiSubmit" style="padding:5px 10px;font-size:0.78rem;">Ekle</button>
           </div>
         </div>
@@ -140,7 +140,7 @@
         <button class="btn-secondary" id="copyBtn">Kopyala</button>
         <button class="btn-secondary" id="openModalBtn">+ Ekle</button>
       </div>
-      <div class="swipe-hint">← Yeni kart için sağa veya sola kaydır →</div>
+      <div class="swipe-hint">Yeni kart için sağa veya sola kaydır</div>
     </main>
 
     <!-- Kart Altı Yorum Bölümü -->
@@ -213,9 +213,8 @@
         <button class="close-x" data-close="profileModalOverlay">&times;</button>
       </div>
 
-      <!-- 13 Aralık Yıl Sonu Özeti Banner'ı -->
       <div class="wrapped-banner" id="wrappedBanner">
-        <span>✦ 13 Aralık Yıl Sonu Özetin Hazır!</span>
+        <span>13 Aralık Yıl Sonu Özetin Hazır</span>
         <button type="button" class="btn-secondary" id="openWrappedBtn" style="background:#fff;color:#2b2927;border:none !important;padding:6px 12px;font-size:0.78rem;">Görüntüle</button>
       </div>
 
@@ -266,12 +265,9 @@
           <div id="pubBio" style="font-size:0.84rem;color:var(--text-muted);line-height:1.4;"></div>
         </div>
       </div>
-
       <div class="badges-grid" id="pubBadgesGrid"></div>
-
-      <!-- Anonim Satır Bırakma Kutusu -->
       <div id="pubAnonBox" style="margin-bottom:16px;padding:14px;border-radius:14px;border:1px solid var(--border-color);background:var(--accent-soft);">
-        <div style="font-size:0.84rem;font-weight:600;margin-bottom:8px;">✦ Ona Anonim Bir Satır Bırak</div>
+        <div style="font-size:0.84rem;font-weight:600;margin-bottom:8px;">Ona Anonim Bir Satır Bırak</div>
         <form id="sendAnonForm">
           <textarea id="anonMsgInput" rows="2" maxlength="280" placeholder="Bir şarkı sözü, film repliği veya kısa bir not bırak..." style="width:100%;padding:9px 11px;border:1px solid var(--border-color);border-radius:10px;background:var(--card-bg);color:var(--text-main);font-size:0.86rem;margin-bottom:8px;" required></textarea>
           <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -280,7 +276,6 @@
           </div>
         </form>
       </div>
-
       <div class="form-group">
         <label>Paylaştığı Satırlar</label>
         <div id="pubQuotesList"></div>
@@ -288,7 +283,7 @@
     </div>
   </div>
 
-  <!-- Gelişmiş Arama Modalı (Alıntılar + Okurlar) -->
+  <!-- Gelişmiş Arama Modalı -->
   <div class="modal-overlay" id="archiveModalOverlay">
     <div class="modal">
       <div class="modal-header">
@@ -430,43 +425,76 @@
 
   <!-- Görselli Nasıl Kullanılır? Modalı -->
   <div class="modal-overlay" id="guideModalOverlay">
-    <div class="modal">
+    <div class="modal guide-modal">
       <div class="modal-header">
-        <h2>Satır Arası Nasıl Kullanılır?</h2>
+        <h2>Nasıl Kullanılır?</h2>
         <button class="close-x" data-close="guideModalOverlay">&times;</button>
       </div>
+      <p class="info-note">Kısa tur: kart çekme, düello ve soru, ithaf tasarımı, profil ve görünüm ayarları.</p>
       <div class="guide-steps">
         <div class="guide-step">
-          <div class="guide-visual">✦ Kart</div>
-          <div><strong>Akış</strong> — Yeni kart çek, beğen, yorum bırak veya kaydır.</div>
+          <div class="guide-mockup">
+            <span class="mock-chip">Kitap</span>
+            <div class="mock-line lg"></div>
+            <div class="mock-line sm"></div>
+            <div class="mock-actions"><span>Beğen</span><span>Yeni Kart</span><span>Paylaş</span></div>
+          </div>
+          <div><strong>01 · Kart Çek ve Kaydet</strong> — Butonlarla veya kaydırmayla yeni satır çek; yorum ve koleksiyonlarla sakla.</div>
         </div>
         <div class="guide-step">
-          <div class="guide-visual">⚡ ?</div>
-          <div><strong>Düello & Soru</strong> — Günün satırını seç, haftanın sorusuna yanıt ver.</div>
+          <div class="guide-mockup">
+            <div class="mock-duel"><span>A</span><span>vs</span><span>B</span></div>
+            <div class="mock-bar"></div>
+            <div class="mock-line sm"></div>
+          </div>
+          <div><strong>02 · Düello ve Soru</strong> — Üst menüden Düello ile iki satır oyla, Soru ile haftanın yanıtlarına katıl.</div>
         </div>
         <div class="guide-step">
-          <div class="guide-visual">✉ ↦</div>
-          <div><strong>İthaf Et</strong> — Beğendiğin sözü zarf veya kitap animasyonuyla gönder.</div>
+          <div class="guide-mockup">
+            <div class="mock-seal">Mühürlü Zarf</div>
+            <div class="mock-line sm"></div>
+            <div class="mock-actions"><span>Çerçeve</span><span>Kitap</span></div>
+          </div>
+          <div><strong>03 · Tasarla ve İthaf Et</strong> — Seçtiğin sözü çerçeve, mühür, renk ve açılış animasyonuyla link olarak gönder.</div>
         </div>
         <div class="guide-step">
-          <div class="guide-visual">◐ Aa</div>
-          <div><strong>Profil & Tema</strong> — Koleksiyonlarını sakla, tema ve yazı tipini değiştir.</div>
+          <div class="guide-mockup">
+            <div class="mock-themes"><i style="background:#f6f4f0"></i><i style="background:#f6e7e4"></i><i style="background:#181615"></i></div>
+            <div class="mock-line sm"></div>
+            <div class="mock-actions"><span>Lora</span><span>Daktilo</span></div>
+          </div>
+          <div><strong>04 · Profil ve Görünüm</strong> — Rozet ve gelen kutunu yönet; tema, yazı tipi ve kaydırma modunu değiştir.</div>
         </div>
       </div>
+      <label class="guide-dont-show">
+        <input type="checkbox" id="guideDontShowAgain">
+        Bir daha otomatik açılmasın
+      </label>
       <div class="modal-actions">
-        <button type="button" class="btn-primary" data-close="guideModalOverlay">Anladım, Başla</button>
+        <button type="button" class="btn-primary" data-close="guideModalOverlay">Başla</button>
       </div>
     </div>
   </div>
 
-  <!-- İthaf Et Modalı -->
+  <!-- İthaf Et Tasarım Stüdyosu Modalı -->
   <div class="modal-overlay" id="giftModalOverlay">
-    <div class="modal">
+    <div class="modal gift-studio-modal">
       <div class="modal-header">
-        <h2>Bu Satırı İthaf Et</h2>
+        <h2>Kart Tasarla ve İthaf Et</h2>
         <button class="close-x" data-close="giftModalOverlay">&times;</button>
       </div>
-      <p class="info-note">Kısa bir not eklersen linke tıklayan kişi önce seçtiğin açılış animasyonunu görür. Not bırakmazsan doğrudan bu kart açılır.</p>
+
+      <div class="gift-preview-card" id="giftPreviewCard" data-frame="classic" data-seal="wax" data-gift-theme="light">
+        <div class="gift-preview-top">
+          <span class="gift-preview-badge" id="giftPreviewAnimLabel">Mühürlü Zarf</span>
+          <span class="gift-preview-seal" id="giftPreviewSealIcon">NO. 01</span>
+        </div>
+        <p class="gift-preview-quote" id="giftPreviewQuote">“Satır seçiliyor...”</p>
+        <div class="gift-preview-author" id="giftPreviewAuthor">— Kaynak</div>
+        <div class="gift-preview-note" id="giftPreviewNote">Notun burada canlı görünür.</div>
+        <div class="gift-preview-from" id="giftPreviewFrom">Gönderen: Satır Arası Okuru</div>
+      </div>
+
       <div class="form-group">
         <label>Açılış Animasyonu</label>
         <div class="picker-grid">
@@ -474,6 +502,7 @@
           <button type="button" class="picker-chip" data-gift-anim="book">Kitap Sayfaları</button>
         </div>
       </div>
+
       <div class="form-group">
         <label>Kart Rengi</label>
         <div class="picker-grid">
@@ -483,6 +512,21 @@
           <button type="button" class="picker-chip" data-gift-theme="sepia">Eski Kâğıt</button>
         </div>
       </div>
+
+      <div class="form-group">
+        <label>Çerçeve ve Damga</label>
+        <div class="picker-grid" style="margin-bottom:8px;">
+          <button type="button" class="picker-chip active" data-gift-frame="classic">İnce Çerçeve</button>
+          <button type="button" class="picker-chip" data-gift-frame="double">Çift Kenarlık</button>
+          <button type="button" class="picker-chip" data-gift-frame="dashed">Mektup Kesikli</button>
+        </div>
+        <div class="picker-grid" style="margin-bottom:0;">
+          <button type="button" class="picker-chip active" data-gift-seal="wax">Mühür · 01</button>
+          <button type="button" class="picker-chip" data-gift-seal="rose">Mühür · 02</button>
+          <button type="button" class="picker-chip" data-gift-seal="moon">Mühür · 03</button>
+        </div>
+      </div>
+
       <div class="form-group">
         <label for="giftFromInput">Gönderen (İsteğe bağlı)</label>
         <input type="text" id="giftFromInput" placeholder="Takma adın veya ismin">
@@ -492,13 +536,13 @@
         <textarea id="giftNoteInput" rows="2" placeholder="Bunu okuyunca aklıma sen geldin..."></textarea>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn-secondary" data-close="giftModalOverlay">Kapat</button>
-        <button type="button" class="btn-primary" id="copyGiftLinkBtn">Zarf Linkini Kopyala</button>
+        <button type="button" class="btn-secondary" id="previewGiftAnimBtn">Açılışı Önizle</button>
+        <button type="button" class="btn-primary" id="copyGiftLinkBtn">İthaf Linkini Kopyala</button>
       </div>
     </div>
   </div>
 
-  <!-- Hediye Zarfı Açılış Modalı -->
+  <!-- Hediye Zarfı / Kitap Açılış Modalı -->
   <div class="modal-overlay" id="envelopeModalOverlay" data-gift-anim="envelope" data-gift-theme="light">
     <div class="modal">
       <div class="envelope-box">
@@ -511,6 +555,6 @@
   </div>
 
   <canvas id="storyCanvas" width="1080" height="1920" style="display:none;"></canvas>
-  <script type="module" src="app.js?v=10"></script>
+  <script type="module" src="app.js?v=12"></script>
 </body>
 </html>
