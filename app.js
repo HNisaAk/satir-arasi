@@ -277,11 +277,81 @@ $("adminDeleteBtn")?.addEventListener("click", async () => { if (!currentQuote |
 $("adminFeaturedBtn")?.addEventListener("click", async () => { if (!currentQuote || !isAdmin) return; const v = !currentQuote.kurucuSecimi; currentQuote.kurucuSecimi = v; els.adminFeaturedBtn?.classList.toggle("active", v); els.featuredBadge?.classList.toggle("show", v); if (!currentQuote.id.startsWith("def-")) await updateDoc(doc(db, "alintilar", currentQuote.id), { kurucuSecimi: v }); });
 
 $("copyBtn")?.addEventListener("click", () => { if (!currentQuote) return; navigator.clipboard?.writeText(`“${currentQuote.metin}” — ${currentQuote.kaynak || "Anonim"}`); alert("Kopyalandı."); });
-els.shareBtn?.addEventListener("click", async () => { if (!currentQuote) return; const text = `“${currentQuote.metin}” — ${currentQuote.kaynak || "Anonim"}\n${location.href}`; if (navigator.share) { try { await navigator.share({ title: "Satır Arası", text }); return; } catch {} } try { await navigator.clipboard?.writeText(text); } catch {} window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer"); });
+
+const STORY_PALETTES = {
+  light:    { bg: "#f6f4f0", card: "#ffffff", border: "#e8e3dc", ink: "#2b2927", muted: "#78736e", accent: "#8c5e58", pill: "#f4ecea" },
+  pink:     { bg: "#f6e7e4", card: "#fffbfa", border: "#ead3ce", ink: "#3b2826", muted: "#8a6c68", accent: "#a85d56", pill: "#f2dbd7" },
+  dark:     { bg: "#181615", card: "#221f1d", border: "#342f2c", ink: "#f0ece6", muted: "#a69e96", accent: "#c48a82", pill: "#312523" },
+  sepia:    { bg: "#efe6d5", card: "#f8f2e4", border: "#dfd1bc", ink: "#3b2f24", muted: "#7d6a58", accent: "#8c5a3c", pill: "#ebd9c5" },
+  sage:     { bg: "#eef2ee", card: "#fafcfa", border: "#d6e0d8", ink: "#253027", muted: "#657568", accent: "#4e6e58", pill: "#e1ebe3" },
+  midnight: { bg: "#101724", card: "#172133", border: "#25334d", ink: "#e8eef7", muted: "#94a3b8", accent: "#7aa2f7", pill: "#22304a" }
+};
+function getStoryFontFamily() {
+  const font = document.body.dataset.font || "lora";
+  if (font === "typewriter") return '"Courier Prime", monospace';
+  if (font === "modern") return '"Inter", sans-serif';
+  return '"Lora", Georgia, serif';
+}
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const words = String(text || "").trim().split(/\s+/).filter(Boolean), lines = [];
+  let current = "";
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width <= maxWidth) current = test;
+    else { if (current) lines.push(current); current = word; }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+async function renderStoryImage(quote) {
+  const canvas = $("storyCanvas"); if (!canvas || !quote) return null;
+  if (document.fonts?.ready) await document.fonts.ready.catch(() => {});
+  const themeKey = ls.get("sa_theme", document.body.dataset.theme || "light");
+  const pal = STORY_PALETTES[themeKey] || STORY_PALETTES.light;
+  const quoteFont = getStoryFontFamily();
+  const ctx = canvas.getContext("2d"), W = canvas.width, H = canvas.height;
+  ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = pal.muted; ctx.font = '500 32px "Inter", sans-serif'; ctx.textAlign = "center"; ctx.fillText("SATIR ARASI", W / 2, 190);
+  const cardX = 84, cardY = 360, cardW = W - cardX * 2, cardH = 1140;
+  ctx.save(); ctx.shadowColor = "rgba(0,0,0,0.10)"; ctx.shadowBlur = 44; ctx.shadowOffsetY = 18;
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, 44); ctx.fillStyle = pal.card; ctx.fill(); ctx.restore();
+  roundRectPath(ctx, cardX, cardY, cardW, cardH, 44); ctx.strokeStyle = pal.border; ctx.lineWidth = 3; ctx.stroke();
+  const catText = String(quote.kategori || "Satır Arası").toUpperCase();
+  ctx.font = '600 26px "Inter", sans-serif';
+  const pillW = Math.max(180, ctx.measureText(catText).width + 72), pillX = (W - pillW) / 2, pillY = cardY + 105;
+  roundRectPath(ctx, pillX, pillY, pillW, 62, 31); ctx.fillStyle = pal.pill; ctx.fill();
+  ctx.fillStyle = pal.accent; ctx.fillText(catText, W / 2, pillY + 41);
+  const text = `“${quote.metin}”`, fontSize = text.length > 220 ? 44 : text.length > 130 ? 52 : 60;
+  ctx.font = `italic ${fontSize}px ${quoteFont}`; ctx.fillStyle = pal.ink;
+  const lines = wrapCanvasLines(ctx, text, cardW - 150), lineHeight = fontSize * 1.55;
+  let cursorY = cardY + (cardH - lines.length * lineHeight) / 2 - 20;
+  for (const line of lines) { ctx.fillText(line, W / 2, cursorY); cursorY += lineHeight; }
+  ctx.fillStyle = pal.muted; ctx.font = `italic 36px ${quoteFont}`; ctx.fillText(`— ${quote.kaynak || "Anonim"}`, W / 2, cardY + cardH - 125);
+  ctx.fillStyle = pal.muted; ctx.font = '400 26px "Inter", sans-serif'; ctx.fillText("satir-arasi", W / 2, H - 140);
+  return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+}
+function downloadStoryBlob(blob, themeKey) {
+  const url = URL.createObjectURL(blob), a = document.createElement("a");
+  a.href = url; a.download = `satir-arasi-${themeKey}-story.png`; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+els.shareBtn?.addEventListener("click", async () => {
+  if (!currentQuote) return;
+  const themeKey = ls.get("sa_theme", document.body.dataset.theme || "light");
+  const blob = await renderStoryImage(currentQuote); if (!blob) return;
+  const file = new File([blob], `satir-arasi-${themeKey}-story.png`, { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+    try { await navigator.share({ files: [file] }); return; } catch (err) { if (err?.name === "AbortError") return; }
+  }
+  downloadStoryBlob(blob, themeKey);
+});
 
 $("guideBtn")?.addEventListener("click", () => openModal("guideModalOverlay"));
 
-// İthaf Et: Sadece Renk Seçimi + Gerçek Balmumu Mühürlü Zarf
 let selectedGiftTheme = "cream";
 let waxTimers = [];
 function clearWaxTimers() { waxTimers.forEach(t => clearTimeout(t)); waxTimers = []; }
@@ -293,29 +363,53 @@ document.querySelectorAll("[data-gift-theme]").forEach(btn => {
   });
 });
 
+function syncFlipButtonText() {
+  const ov = $("envelopeModalOverlay"), btn = $("flipSheetBtn");
+  if (!ov || !btn) return;
+  btn.textContent = ov.classList.contains("sheet-flipped") ? "Ön Yüzü Gör" : "Arkasını Çevir";
+}
+
 function prepareGiftStage({ quote, theme, from, note }) {
   const ov = $("envelopeModalOverlay"); if (!ov || !quote) return;
   clearWaxTimers();
   ov.dataset.theme = theme || "cream";
-  ov.classList.remove("cracking", "opening");
-  const bodyText = note ? `“${note}”` : `“${quote.metin}”`;
-  if ($("letterFromLabel")) $("letterFromLabel").textContent = from ? `${from} sana bir mektup bıraktı` : "Sana bir mektup bırakıldı";
+  ov.classList.remove("cracking", "opening", "sheet-flipped");
+  const senderName = (from || "").trim() || "Anonim";
+  const noteText = (note || "").trim() || "Bu mektup için özel bir not bırakılmadı.";
+
+  if ($("flipSheetBtn")) $("flipSheetBtn").style.display = "none";
+  if ($("letterFromLabel")) $("letterFromLabel").textContent = `${senderName} sana bir mektup bıraktı`;
   if ($("letterCategory")) $("letterCategory").textContent = quote.kategori || "Satır Arası";
-  if ($("letterSender")) $("letterSender").textContent = from ? `Kimden: ${from}` : "";
-  if ($("envelopeNotePreview")) $("envelopeNotePreview").textContent = bodyText;
+  if ($("letterSender")) $("letterSender").textContent = `Kimden: ${senderName}`;
+  if ($("envelopeNotePreview")) $("envelopeNotePreview").textContent = `“${quote.metin}”`;
   if ($("letterSource")) $("letterSource").textContent = `— ${quote.kaynak || "Anonim"}`;
-  if ($("letterHint")) $("letterHint").textContent = "Mühre basarak zarfı aç";
+  if ($("letterBackNote")) $("letterBackNote").textContent = noteText;
+  if ($("letterBackSender")) $("letterBackSender").textContent = senderName;
+  if ($("letterHint")) $("letterHint").textContent = "Yıldız mühre basarak zarfı aç";
+  syncFlipButtonText();
 }
 
 function breakWaxAndOpen() {
   const ov = $("envelopeModalOverlay"); if (!ov) return;
   clearWaxTimers();
-  ov.classList.remove("cracking", "opening");
+  ov.classList.remove("cracking", "opening", "sheet-flipped");
+  if ($("flipSheetBtn")) $("flipSheetBtn").style.display = "none";
   void ov.offsetWidth;
   ov.classList.add("cracking");
-  if ($("letterHint")) $("letterHint").textContent = "Mühür kırılıyor...";
+  if ($("letterHint")) $("letterHint").textContent = "Yıldız mühür kırılıyor...";
   waxTimers.push(setTimeout(() => { ov.classList.add("opening"); if ($("letterHint")) $("letterHint").textContent = "Zarf açılıyor..."; }, 340));
-  waxTimers.push(setTimeout(() => { if ($("letterHint")) $("letterHint").textContent = "Mektup okunmaya hazır"; }, 2150));
+  waxTimers.push(setTimeout(() => {
+    if ($("flipSheetBtn")) $("flipSheetBtn").style.display = "inline-flex";
+    syncFlipButtonText();
+    if ($("letterHint")) $("letterHint").textContent = "Kâğıda basarak arkasındaki notu ve ismi oku";
+  }, 2150));
+}
+
+function toggleSheetFlip() {
+  const ov = $("envelopeModalOverlay");
+  if (!ov || !ov.classList.contains("opening")) return;
+  ov.classList.toggle("sheet-flipped");
+  syncFlipButtonText();
 }
 
 els.giftBtn?.addEventListener("click", () => {
@@ -341,9 +435,12 @@ $("copyGiftLinkBtn")?.addEventListener("click", () => {
   alert("Mektup linki kopyalandı.");
 });
 $("openEnvelopeBtn")?.addEventListener("click", breakWaxAndOpen);
+$("waxSheet")?.addEventListener("click", toggleSheetFlip);
+$("flipSheetBtn")?.addEventListener("click", toggleSheetFlip);
 $("replayLetterBtn")?.addEventListener("click", () => {
   const ov = $("envelopeModalOverlay"); if (!ov) return;
-  clearWaxTimers(); ov.classList.remove("cracking", "opening");
+  clearWaxTimers(); ov.classList.remove("cracking", "opening", "sheet-flipped");
+  if ($("flipSheetBtn")) $("flipSheetBtn").style.display = "none";
   waxTimers.push(setTimeout(breakWaxAndOpen, 220));
 });
 
