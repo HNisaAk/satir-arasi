@@ -41,6 +41,10 @@
         <span id="reportsCount">0</span>
       </button>
       <span class="nav-divider"></span>
+      <button class="nav-btn" id="guideBtn" title="Nasıl Kullanılır?">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Rehber
+      </button>
       <button class="nav-btn" id="appearanceBtn" title="Tema, Yazı Tipi ve Geçiş Ayarları">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>
       </button>
@@ -424,6 +428,37 @@
     </div>
   </div>
 
+  <!-- Görselli Nasıl Kullanılır? Modalı -->
+  <div class="modal-overlay" id="guideModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Satır Arası Nasıl Kullanılır?</h2>
+        <button class="close-x" data-close="guideModalOverlay">&times;</button>
+      </div>
+      <div class="guide-steps">
+        <div class="guide-step">
+          <div class="guide-visual">✦ Kart</div>
+          <div><strong>Akış</strong> — Yeni kart çek, beğen, yorum bırak veya kaydır.</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-visual">⚡ ?</div>
+          <div><strong>Düello & Soru</strong> — Günün satırını seç, haftanın sorusuna yanıt ver.</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-visual">✉ ↦</div>
+          <div><strong>İthaf Et</strong> — Beğendiğin sözü zarf veya kitap animasyonuyla gönder.</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-visual">◐ Aa</div>
+          <div><strong>Profil & Tema</strong> — Koleksiyonlarını sakla, tema ve yazı tipini değiştir.</div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" data-close="guideModalOverlay">Anladım, Başla</button>
+      </div>
+    </div>
+  </div>
+
   <!-- İthaf Et Modalı -->
   <div class="modal-overlay" id="giftModalOverlay">
     <div class="modal">
@@ -431,7 +466,23 @@
         <h2>Bu Satırı İthaf Et</h2>
         <button class="close-x" data-close="giftModalOverlay">&times;</button>
       </div>
-      <p class="info-note">Kısa bir not eklersen linke tıklayan kişi önce kapalı bir zarf görecek. Not bırakmazsan doğrudan bu kart açılır.</p>
+      <p class="info-note">Kısa bir not eklersen linke tıklayan kişi önce seçtiğin açılış animasyonunu görür. Not bırakmazsan doğrudan bu kart açılır.</p>
+      <div class="form-group">
+        <label>Açılış Animasyonu</label>
+        <div class="picker-grid">
+          <button type="button" class="picker-chip active" data-gift-anim="envelope">Mühürlü Zarf</button>
+          <button type="button" class="picker-chip" data-gift-anim="book">Kitap Sayfaları</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Kart Rengi</label>
+        <div class="picker-grid">
+          <button type="button" class="picker-chip active" data-gift-theme="light">Krem</button>
+          <button type="button" class="picker-chip" data-gift-theme="pink">Toz Pembe</button>
+          <button type="button" class="picker-chip" data-gift-theme="dark">Gece</button>
+          <button type="button" class="picker-chip" data-gift-theme="sepia">Eski Kâğıt</button>
+        </div>
+      </div>
       <div class="form-group">
         <label for="giftFromInput">Gönderen (İsteğe bağlı)</label>
         <input type="text" id="giftFromInput" placeholder="Takma adın veya ismin">
@@ -448,7 +499,7 @@
   </div>
 
   <!-- Hediye Zarfı Açılış Modalı -->
-  <div class="modal-overlay" id="envelopeModalOverlay">
+  <div class="modal-overlay" id="envelopeModalOverlay" data-gift-anim="envelope" data-gift-theme="light">
     <div class="modal">
       <div class="envelope-box">
         <svg class="envelope-svg" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
